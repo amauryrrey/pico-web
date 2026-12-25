@@ -3,186 +3,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BeatParty - Control</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+    <title>Xmas Music Quest - Control</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body {
-            margin: 0; padding: 16px; min-height: 100dvh;
-            background: radial-gradient(circle at top right, #2b124c, #0b0b18 65%);
-            color: #ffffff;
-            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-            display: flex; flex-direction: column; overflow-x: hidden;
+            margin: 0; padding: 14px; min-height: 100dvh;
+            background: linear-gradient(180deg, #6e0e14 0%, #4d080c 100%);
+            color: #fffdf5;
+            font-family: 'Pixelify Sans', system-ui, sans-serif;
+            display: flex; flex-direction: column;
+            overflow-x: hidden; position: relative;
         }
-        .glass {
-            background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        #snow-bg {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
         }
+        .pixel-font { font-family: 'Press Start 2P', monospace; }
+
+        #setup-screen, #play-screen { position: relative; z-index: 1; }
         #setup-screen {
             flex: 1; display: flex; flex-direction: column;
             align-items: center; justify-content: center;
-            gap: 16px; max-width: 390px; width: 100%; margin: 0 auto; text-align: center;
+            gap: 14px; max-width: 390px; width: 100%; margin: 0 auto; text-align: center;
         }
-        .logo-title {
-            font-size: 2rem; font-weight: 900; margin: 0; letter-spacing: -0.5px;
-            background: linear-gradient(90deg, #06b6d4, #ec4899, #f59e0b);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        .title-retro {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1.15rem; line-height: 1.6;
+            color: #f5c542;
+            text-shadow: 3px 3px 0 #2b0406;
+            margin: 0;
         }
         .card {
-            width: 100%; padding: 20px; border-radius: 22px;
-            display: flex; flex-direction: column; gap: 12px;
+            width: 100%; background: #42090d;
+            border: 4px solid #f5c542;
+            box-shadow: 0 6px 0 #1e4d2b, 0 10px 20px rgba(0,0,0,0.45);
+            padding: 18px; display: flex; flex-direction: column; gap: 10px;
         }
-        label { font-size: 0.88rem; color: #cbd5e1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
         input {
-            padding: 14px; font-size: 1.2rem; text-align: center;
-            border-radius: 14px; border: 2px solid rgba(255,255,255,0.15);
-            background: rgba(9, 9, 20, 0.7); color: white; font-weight: 700;
-            width: 100%; font-family: inherit; outline: none;
-            user-select: text; -webkit-user-select: text; transition: border-color 0.2s;
+            padding: 11px; font-size: 1.25rem; text-align: center;
+            border: 3px solid #f5c542; background: #260406; color: #fffdf5;
+            font-family: 'Pixelify Sans', sans-serif; font-weight: bold; width: 100%;
+            user-select: text; -webkit-user-select: text; outline: none;
         }
-        input:focus { border-color: #ec4899; }
-        #room-input { letter-spacing: 8px; font-size: 1.6rem; }
+        #room-input { letter-spacing: 6px; font-size: 1.5rem; font-family: 'Press Start 2P', monospace; }
         button, .link-btn {
-            padding: 15px; border-radius: 14px; border: none;
-            font-size: 1.05rem; font-weight: 900; cursor: pointer;
+            padding: 14px 12px; border: 3px solid #fffdf5;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.78rem; line-height: 1.4; cursor: pointer;
             text-decoration: none; color: white; display: block; text-align: center;
-            font-family: inherit; transition: transform 0.1s, opacity 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+            transition: transform 0.06s;
         }
-        button:active { transform: scale(0.97); }
-        .btn-join {
-            background: linear-gradient(135deg, #ec4899, #8b5cf6);
-            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
-        }
-        .btn-join:disabled { opacity: 0.5; }
-        .btn-host {
-            background: linear-gradient(135deg, #06b6d4, #10b981);
-            color: #090914; box-shadow: 0 6px 20px rgba(6, 182, 212, 0.3);
-        }
-        #status-msg { color: #fde047; font-size: 0.92rem; min-height: 20px; font-weight: 500; }
+        button:active, .link-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+        .btn-join { background: #1e6b3a; border-color: #f5c542; color: #fffdf5; }
+        .btn-join:disabled { opacity: 0.55; }
+        .btn-host { background: #d99b1e; border-color: #fff3b0; color: #2b0406; }
+        #status-msg { color: #ffe66d; font-size: 1rem; min-height: 22px; }
 
-        /* Pantalla de juego móvil */
-        #play-screen {
-            display: none; flex: 1; flex-direction: column; gap: 12px;
-            max-width: 480px; width: 100%; margin: 0 auto;
-        }
+        /* Pantalla de juego */
+        #play-screen { display: none; flex: 1; flex-direction: column; gap: 12px; }
         #top-bar {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 16px; border-radius: 16px; font-weight: 700;
+            background: #2b0406; border: 3px solid #f5c542;
+            padding: 10px 12px; font-family: 'Press Start 2P', monospace; font-size: 0.68rem;
         }
-        .score-pill {
-            background: rgba(255,255,255,0.12); padding: 5px 12px;
-            border-radius: 20px; color: #fde047; font-weight: 900;
-        }
-        #main-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+        #main-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
         .center-box {
-            text-align: center; padding: 32px 20px; border-radius: 24px;
-            font-size: 1.2rem; line-height: 1.5; animation: popIn 0.25s ease-out;
+            text-align: center; background: #42090d;
+            border: 4px solid #f5c542; box-shadow: 0 6px 0 #1e4d2b;
+            padding: 24px 16px; font-size: 1.25rem; line-height: 1.5;
         }
-        .pulse-ring {
-            width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%;
-            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        #options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; flex: 1; }
+        .opt-btn {
+            border: 4px solid #f5c542; color: #fffdf5;
+            font-family: 'Pixelify Sans', sans-serif; font-size: 1.2rem; font-weight: bold;
+            padding: 12px; display: flex; align-items: center; gap: 12px; text-align: left;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3), 0 4px 0 #1d0204;
+        }
+        .opt-btn.eliminated { opacity: 0.15; pointer-events: none; }
+        .opt-0 { background: #b91c1c; }
+        .opt-1 { background: #1d4ed8; }
+        .opt-2 { background: #b45309; }
+        .opt-3 { background: #15803d; }
+        .opt-letter {
+            font-family: 'Press Start 2P', monospace;
+            background: #f5c542; color: #2b0406;
+            min-width: 36px; height: 36px; font-size: 0.9rem;
             display: flex; align-items: center; justify-content: center;
-            font-size: 2rem; animation: pulse 1.8s infinite;
+            border: 2px solid #2b0406;
         }
         #btn-5050 {
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
-            color: #090914; padding: 11px; font-size: 0.95rem;
-            border-radius: 14px; box-shadow: 0 4px 0 #9a3412;
+            background: #d97706; border: 3px solid #fef08a; color: #fffdf5;
+            padding: 10px; font-size: 0.72rem; margin-bottom: 2px;
         }
-        #btn-5050:active { transform: translateY(3px); box-shadow: 0 1px 0 #9a3412; }
-        #btn-5050:disabled { opacity: 0.3; box-shadow: none; transform: none; cursor: not-allowed; }
-
-        #options-grid {
-            display: grid; grid-template-columns: 1fr; gap: 12px; flex: 1;
-        }
-        .opt-btn {
-            border-radius: 18px; color: white; font-size: 1.08rem; font-weight: 700;
-            padding: 14px 16px; display: flex; align-items: center; gap: 14px;
-            text-align: left; position: relative; transition: transform 0.08s, opacity 0.25s;
-        }
-        .opt-btn:active { transform: translateY(4px); }
-        .opt-btn.eliminated { opacity: 0.12; pointer-events: none; filter: grayscale(1); }
-        .opt-0 { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 6px 0 #9f1239; }
-        .opt-1 { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 6px 0 #1e40af; }
-        .opt-2 { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 6px 0 #92400e; color: #090914; }
-        .opt-3 { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 6px 0 #065f46; }
-        .opt-0:active { box-shadow: 0 2px 0 #9f1239; }
-        .opt-1:active { box-shadow: 0 2px 0 #1e40af; }
-        .opt-2:active { box-shadow: 0 2px 0 #92400e; }
-        .opt-3:active { box-shadow: 0 2px 0 #065f46; }
-
-        .opt-shape {
-            background: rgba(0,0,0,0.22); min-width: 40px; height: 40px;
-            border-radius: 12px; display: flex; align-items: center; justify-content: center;
-            font-size: 1.25rem; font-weight: 900; color: white;
-        }
-        .opt-text { line-height: 1.25; word-break: break-word; }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
-            70% { box-shadow: 0 0 0 18px rgba(236, 72, 153, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
-        }
-        @keyframes popIn {
-            from { opacity: 0; transform: scale(0.92); }
-            to { opacity: 1; transform: scale(1); }
-        }
+        #btn-5050:disabled { opacity: 0.35; cursor: not-allowed; }
     </style>
 </head>
 <body>
-    <div id="setup-screen">
-        <div>
-            <h1 class="logo-title">BEAT PARTY</h1>
-            <div style="font-size:0.9rem; color:#94a3b8;">Adivina la canción en familia</div>
-        </div>
+    <canvas id="snow-bg"></canvas>
 
-        <div class="card glass">
-            <label for="name-input">Tu nombre o apodo</label>
+    <div id="setup-screen">
+        <h1 class="title-retro">🎄 XMAS<br>MUSIC QUEST 🎵</h1>
+        <div class="card">
+            <label for="name-input" style="font-size:1.1rem;">TU NOMBRE DE JUGADOR:</label>
             <input id="name-input" type="text" maxlength="14" placeholder="Ej. Tío Beto">
-            <label for="room-input">Código de sala</label>
-            <input id="room-input" type="tel" maxlength="4" placeholder="0000">
-            <button class="btn-join" id="btn-connect">ENTRAR A JUGAR</button>
+            <label for="room-input" style="font-size:1.1rem;">CÓDIGO DE SALA:</label>
+            <input id="room-input" type="tel" maxlength="4" placeholder="1234">
+            <button class="btn-join" id="btn-connect">▶ PRESS START</button>
             <div id="status-msg"></div>
         </div>
-
-        <div class="card glass" style="padding:14px 18px;">
-            <span style="font-size:0.85rem; color:#94a3b8;">¿Vas a usar este dispositivo como pantalla?</span>
-            <a href="host.html" class="link-btn btn-host">Abrir Pantalla Principal (Tablet)</a>
+        <div class="card">
+            <span style="font-size:0.95rem; color:#fde68a;">¿Esta es la pantalla principal?</span>
+            <a href="host.html" class="link-btn btn-host">📺 ABRIR PANTALLA (TABLET)</a>
         </div>
     </div>
 
     <div id="play-screen">
-        <div id="top-bar" class="glass">
-            <span id="player-name-badge" style="font-size:1.1rem;">Jugador</span>
-            <span id="score-badge" class="score-pill">0 pts</span>
+        <div id="top-bar">
+            <span id="player-name-badge">PLAYER</span>
+            <span style="color:#f5c542;">🪙 <span id="score-badge">0000</span></span>
         </div>
-
         <div id="main-area">
-            <div class="center-box glass" id="wait-box">
-                <div class="pulse-ring">🎧</div>
-                <strong style="font-size:1.3rem;">¡Estás dentro!</strong><br>
-                <span style="color:#94a3b8; font-size:0.95rem;">Mira la tablet mientras preparan la música...</span>
+            <div class="center-box" id="wait-box">
+                🎅 <strong>PLAYER READY!</strong><br>
+                <span style="color:#fde68a; font-size:1rem;">Mira la tablet mientras inicia la música...</span>
             </div>
 
-            <div id="question-box" style="display:none; flex-direction:column; flex:1; gap:12px;">
-                <button id="btn-5050">💡 COMODÍN 50/50 (1 disponible)</button>
+            <div id="question-box" style="display:none; flex-direction:column; flex:1; gap:8px;">
+                <button id="btn-5050">⭐ POWER-UP 50/50 (1)</button>
                 <div id="options-grid">
-                    <button class="opt-btn opt-0" data-idx="0"><span class="opt-shape">▲</span><span class="opt-text"></span></button>
-                    <button class="opt-btn opt-1" data-idx="1"><span class="opt-shape">◆</span><span class="opt-text"></span></button>
-                    <button class="opt-btn opt-2" data-idx="2"><span class="opt-shape">●</span><span class="opt-text"></span></button>
-                    <button class="opt-btn opt-3" data-idx="3"><span class="opt-shape">■</span><span class="opt-text"></span></button>
+                    <button class="opt-btn opt-0" data-idx="0"><span class="opt-letter">A</span><span class="opt-text"></span></button>
+                    <button class="opt-btn opt-1" data-idx="1"><span class="opt-letter">B</span><span class="opt-text"></span></button>
+                    <button class="opt-btn opt-2" data-idx="2"><span class="opt-letter">C</span><span class="opt-text"></span></button>
+                    <button class="opt-btn opt-3" data-idx="3"><span class="opt-letter">D</span><span class="opt-text"></span></button>
                 </div>
             </div>
 
-            <div class="center-box glass" id="result-box" style="display:none;"></div>
+            <div class="center-box" id="result-box" style="display:none;"></div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.15.2/dist/mqtt.min.js"></script>
     <script>
+        // Nieve pixel art
+        (function initSnow() {
+            const c = document.getElementById('snow-bg');
+            const ctx = c.getContext('2d');
+            let flakes = [];
+            function resize() {
+                c.width = window.innerWidth; c.height = window.innerHeight;
+                flakes = Array.from({ length: 35 }, () => ({
+                    x: Math.random() * c.width, y: Math.random() * c.height,
+                    s: Math.random() > 0.5 ? 4 : 6, v: 0.4 + Math.random() * 0.8
+                }));
+            }
+            window.addEventListener('resize', resize);
+            resize();
+            function tick() {
+                ctx.clearRect(0, 0, c.width, c.height);
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                flakes.forEach(f => {
+                    f.y += f.v;
+                    if (f.y > c.height) { f.y = -6; f.x = Math.random() * c.width; }
+                    ctx.fillRect(Math.floor(f.x / 4) * 4, Math.floor(f.y / 4) * 4, f.s, f.s);
+                });
+                requestAnimationFrame(tick);
+            }
+            tick();
+        })();
+
         const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
         const clientId = 'm_' + Math.random().toString(36).slice(2, 10);
 
@@ -199,10 +189,17 @@
         const btn5050 = document.getElementById('btn-5050');
         const optBtns = document.querySelectorAll('.opt-btn');
 
-        let client = null, currentCode = '', playerName = '', joined = false;
-        let joinInterval = null, timeoutTimer = null;
-        let currentRound = 0, has5050 = true, used5050ThisRound = false;
-        let currentEliminate = [], answeredThisRound = false;
+        let client = null;
+        let currentCode = '';
+        let playerName = '';
+        let joined = false;
+        let joinInterval = null;
+        let timeoutTimer = null;
+        let currentRound = 0;
+        let has5050 = true;
+        let used5050ThisRound = false;
+        let currentEliminate = [];
+        let answeredThisRound = false;
 
         function topicHost() { return `picomusica26/${currentCode}/to-host`; }
         function topicMe() { return `picomusica26/${currentCode}/to-ctrl/${clientId}`; }
@@ -213,12 +210,18 @@
             if (timeoutTimer) clearTimeout(timeoutTimer);
         }
 
-        function connectToRoom() {
-            playerName = nameInput.value.trim() || 'Jugador';
-            const code = roomInput.value.trim();
-            if (code.length < 4) { statusMsg.textContent = 'Ingresa el código de 4 dígitos.'; return; }
+        function formatScore(n) { return String(n).padStart(4, '0'); }
 
-            currentCode = code; joined = false;
+        function connectToRoom() {
+            playerName = nameInput.value.trim() || 'PLAYER';
+            const code = roomInput.value.trim();
+            if (code.length < 4) {
+                statusMsg.textContent = 'Ingresa el código de 4 dígitos.';
+                return;
+            }
+
+            currentCode = code;
+            joined = false;
             cleanupTimers();
             if (client) client.end(true);
 
@@ -240,9 +243,11 @@
                     };
                     sendJoin();
                     joinInterval = setInterval(sendJoin, 1500);
+
                     timeoutTimer = setTimeout(() => {
                         if (!joined) {
-                            cleanupTimers(); client.end(true);
+                            cleanupTimers();
+                            client.end(true);
                             statusMsg.textContent = 'No se encontró la sala. Revisa el código.';
                             btnConnect.disabled = false;
                         }
@@ -255,12 +260,13 @@
                 try { data = JSON.parse(payload.toString()); } catch (e) { return; }
 
                 if (data.type === 'init') {
-                    joined = true; cleanupTimers();
+                    joined = true;
+                    cleanupTimers();
                     setupScreen.style.display = 'none';
                     playScreen.style.display = 'flex';
-                    document.getElementById('player-name-badge').textContent = data.name;
+                    document.getElementById('player-name-badge').textContent = data.name.toUpperCase();
                     document.getElementById('player-name-badge').style.color = data.color;
-                    document.getElementById('score-badge').textContent = `${data.score} pts`;
+                    document.getElementById('score-badge').textContent = formatScore(data.score);
                     has5050 = data.has5050;
                     update5050Btn();
                 } else if (data.type === 'question') {
@@ -282,23 +288,22 @@
                     questionBox.style.display = 'none';
                     waitBox.style.display = 'none';
                     resultBox.style.display = 'block';
-                    document.getElementById('score-badge').textContent = `${data.totalScore} pts`;
+                    document.getElementById('score-badge').textContent = formatScore(data.totalScore);
 
                     if (data.correct) {
-                        resultBox.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.28), rgba(6,182,212,0.18))';
-                        resultBox.style.border = '2px solid #10b981';
-                        resultBox.innerHTML = `<div style="font-size:3rem; margin-bottom:6px;">🎉</div><strong style="font-size:1.5rem; color:#34d399;">¡CORRECTO!</strong><div style="font-size:1.25rem; margin-top:6px; color:#fde047;">+${data.pointsEarned} pts</div>`;
+                        resultBox.style.borderColor = '#4ade80';
+                        resultBox.innerHTML = `<div style="font-size:2rem;">🎁</div><strong class="pixel-font" style="color:#4ade80; font-size:0.95rem;">GOOD!</strong><br><br>+${data.pointsEarned} PTS`;
                     } else {
-                        resultBox.style.background = 'linear-gradient(135deg, rgba(244,63,94,0.28), rgba(139,92,246,0.15))';
-                        resultBox.style.border = '2px solid #f43f5e';
-                        resultBox.innerHTML = `<div style="font-size:3rem; margin-bottom:6px;">${data.answered ? '😬' : '⏱️'}</div><strong style="font-size:1.4rem; color:#fb7185;">${data.answered ? '¡Casi!' : '¡Tiempo!'}</strong><div style="font-size:1rem; margin-top:8px; color:#e2e8f0;">Era: <strong>${data.correctText}</strong></div>`;
+                        resultBox.style.borderColor = '#f87171';
+                        resultBox.innerHTML = `<div style="font-size:2rem;">💔</div><strong class="pixel-font" style="color:#f87171; font-size:0.85rem;">${data.answered ? 'MISS!' : 'TIME UP!'}</strong><br><br><span style="color:#fde68a;">Era: ${data.correctText}</span>`;
                     }
                 } else if (data.type === 'gameover') {
                     questionBox.style.display = 'none';
                     resultBox.style.display = 'none';
                     waitBox.style.display = 'block';
-                    waitBox.innerHTML = `<div class="pulse-ring">🏆</div><strong style="font-size:1.4rem;">¡Fin de la partida!</strong><div style="font-size:1.3rem; color:#fde047; margin:8px 0;">${data.score} pts</div><span style="font-size:0.9rem; color:#94a3b8;">Mira el podio en la tablet</span>`;
-                    has5050 = true; update5050Btn();
+                    waitBox.innerHTML = `🏆 <strong class="pixel-font" style="font-size:0.85rem; color:#f5c542;">GAME OVER!</strong><br><br>Score Final: <strong>${formatScore(data.score)}</strong><br><span style="font-size:0.95rem; color:#fde68a;">Mira el podio en la tablet.</span>`;
+                    has5050 = true;
+                    update5050Btn();
                 } else if (data.type === 'rejoin') {
                     client.publish(topicHost(), JSON.stringify({ type: 'join', clientId, name: playerName }));
                 }
@@ -313,12 +318,13 @@
 
         function update5050Btn() {
             btn5050.disabled = !has5050 || answeredThisRound || used5050ThisRound;
-            btn5050.textContent = has5050 ? '💡 COMODÍN 50/50 (1 disponible)' : '💡 COMODÍN 50/50 (Usado)';
+            btn5050.textContent = has5050 ? '⭐ POWER-UP 50/50 (1)' : '⭐ POWER-UP USADO';
         }
 
         btn5050.addEventListener('click', () => {
             if (!has5050 || answeredThisRound || used5050ThisRound) return;
-            has5050 = false; used5050ThisRound = true;
+            has5050 = false;
+            used5050ThisRound = true;
             currentEliminate.forEach(idx => optBtns[idx]?.classList.add('eliminated'));
             update5050Btn();
         });
@@ -333,15 +339,18 @@
                 }));
                 questionBox.style.display = 'none';
                 resultBox.style.display = 'block';
-                resultBox.style.background = 'rgba(255,255,255,0.06)';
-                resultBox.style.border = '1px solid rgba(255,255,255,0.16)';
-                resultBox.innerHTML = `<div style="font-size:2.6rem; margin-bottom:6px;">🚀</div><strong>¡Respuesta enviada!</strong><div style="font-size:0.95rem; color:#94a3b8; margin-top:6px;">Esperando a los demás...</div>`;
+                resultBox.style.borderColor = '#f5c542';
+                resultBox.innerHTML = '🎄 <strong>¡ENVIADA!</strong><br><span style="font-size:1rem; color:#fde68a;">Esperando a los demás...</span>';
             });
         });
 
         btnConnect.addEventListener('click', connectToRoom);
+
         const params = new URLSearchParams(window.location.search);
-        if (params.has('room')) { roomInput.value = params.get('room'); nameInput.focus(); }
+        if (params.has('room')) {
+            roomInput.value = params.get('room');
+            nameInput.focus();
+        }
     </script>
 </body>
 </html>
