@@ -67,8 +67,9 @@
             text-align: center;
         }
         .btn-join { background: #e94560; }
+        .btn-join:disabled { opacity: 0.6; }
         .btn-host { background: #2ec4b6; color: #12121e; }
-        #status-msg { color: #ffe66d; font-size: 0.95rem; min-height: 20px; }
+        #status-msg { color: #ffe66d; font-size: 0.95rem; min-height: 22px; }
 
         /* Pantalla del Control */
         #controller-screen {
@@ -165,17 +166,31 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.15.2/dist/mqtt.min.js"></script>
     <script>
-        const ROOM_PREFIX = 'picolan26-';
+        const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
         const setupScreen = document.getElementById('setup-screen');
         const controllerScreen = document.getElementById('controller-screen');
         const statusMsg = document.getElementById('status-msg');
         const roomInput = document.getElementById('room-input');
+        const btnConnect = document.getElementById('btn-connect');
 
-        let peer = null;
-        let conn = null;
+        const clientId = 'c_' + Math.random().toString(36).slice(2, 10);
         const inputState = { left: false, right: false, jump: false };
+
+        let client = null;
+        let currentCode = '';
+        let joinInterval = null;
+        let timeoutTimer = null;
+        let joined = false;
+
+        function topicHost() { return `picolan26/${currentCode}/to-host`; }
+        function topicMe() { return `picolan26/${currentCode}/to-ctrl/${clientId}`; }
+
+        function cleanupTimers() {
+            if (joinInterval) clearInterval(joinInterval);
+            if (timeoutTimer) clearTimeout(timeoutTimer);
+        }
 
         function connectToRoom(code) {
             code = code.trim();
@@ -183,48 +198,79 @@
                 statusMsg.textContent = 'Ingresa el código de 4 dígitos.';
                 return;
             }
-            statusMsg.textContent = 'Conectando con la tablet...';
-            document.getElementById('btn-connect').disabled = true;
 
-            if (peer) peer.destroy();
-            peer = new Peer();
+            currentCode = code;
+            joined = false;
+            cleanupTimers();
+            if (client) client.end(true);
 
-            peer.on('open', () => {
-                conn = peer.connect(ROOM_PREFIX + code, { reliable: true });
+            btnConnect.disabled = true;
+            statusMsg.textContent = 'Conectando al servidor...';
 
-                conn.on('open', () => {
-                    statusMsg.textContent = '¡Conectado! Esperando datos...';
+            client = mqtt.connect(BROKER_URL, {
+                clientId: 'pico_' + clientId,
+                clean: true,
+                connectTimeout: 6000,
+                will: {
+                    topic: topicHost(),
+                    payload: JSON.stringify({ type: 'leave', clientId }),
+                    qos: 0,
+                    retain: false
+                }
+            });
+
+            client.on('connect', () => {
+                statusMsg.textContent = `Buscando sala ${currentCode}...`;
+                client.subscribe(topicMe(), () => {
+                    const sendJoin = () => {
+                        if (!joined && client.connected) {
+                            client.publish(topicHost(), JSON.stringify({ type: 'join', clientId }));
+                        }
+                    };
+                    sendJoin();
+                    joinInterval = setInterval(sendJoin, 1500);
+
+                    timeoutTimer = setTimeout(() => {
+                        if (!joined) {
+                            cleanupTimers();
+                            client.end(true);
+                            statusMsg.textContent = 'No se encontró la sala. Revisa el código en la tablet.';
+                            btnConnect.disabled = false;
+                        }
+                    }, 7500);
                 });
+            });
 
-                conn.on('data', (data) => {
+            client.on('message', (topic, payload) => {
+                try {
+                    const data = JSON.parse(payload.toString());
                     if (data.type === 'init') {
+                        joined = true;
+                        cleanupTimers();
                         setupScreen.style.display = 'none';
                         controllerScreen.style.display = 'flex';
                         document.getElementById('player-label').textContent = `Jugador ${data.number}`;
                         document.getElementById('color-badge').style.background = data.color;
                         document.body.style.borderTop = `8px solid ${data.color}`;
+                    } else if (data.type === 'rejoin') {
+                        client.publish(topicHost(), JSON.stringify({ type: 'join', clientId }));
                     }
-                });
-
-                conn.on('close', () => {
-                    alert('Se perdió la conexión con la pantalla.');
-                    location.reload();
-                });
-
-                conn.on('error', () => {
-                    statusMsg.textContent = 'No se pudo conectar. Revisa el código.';
-                    document.getElementById('btn-connect').disabled = false;
-                });
+                } catch (e) {}
             });
 
-            peer.on('error', () => {
-                statusMsg.textContent = 'Sala no encontrada o error de red.';
-                document.getElementById('btn-connect').disabled = false;
+            client.on('error', () => {
+                cleanupTimers();
+                statusMsg.textContent = 'Error de conexión. Revisa tu internet.';
+                btnConnect.disabled = false;
             });
         }
 
-        document.getElementById('btn-connect').addEventListener('click', () => {
-            connectToRoom(roomInput.value);
+        btnConnect.addEventListener('click', () => connectToRoom(roomInput.value));
+
+        window.addEventListener('pagehide', () => {
+            if (client && client.connected && joined) {
+                client.publish(topicHost(), JSON.stringify({ type: 'leave', clientId }));
+            }
         });
 
         // Auto-conectar si viene desde el código QR (?room=1234)
@@ -236,8 +282,12 @@
         }
 
         function sendInput() {
-            if (conn && conn.open) {
-                conn.send({ type: 'input', input: inputState });
+            if (client && client.connected && joined) {
+                client.publish(topicHost(), JSON.stringify({
+                    type: 'input',
+                    clientId,
+                    input: inputState
+                }), { qos: 0 });
             }
         }
 
