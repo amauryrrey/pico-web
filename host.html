@@ -3,226 +3,185 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BeatParty - Pantalla Principal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+    <title>Xmas Music Quest - Pantalla</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         body {
-            margin: 0; padding: 14px 18px; min-height: 100dvh;
-            background: radial-gradient(circle at 15% 15%, #2e1065 0%, #090914 55%),
-                        radial-gradient(circle at 85% 85%, #831843 0%, #090914 50%);
-            background-color: #090914;
-            color: #ffffff;
-            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-            display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
+            margin: 0; padding: 14px 14px 85px 14px; min-height: 100dvh;
+            background: linear-gradient(180deg, #6e0e14 0%, #52090e 75%, #3a0609 100%);
+            color: #fffdf5;
+            font-family: 'Pixelify Sans', system-ui, sans-serif;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; overflow-x: hidden;
         }
-        .glass {
-            background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+        #snow-bg {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
         }
+        .pixel-clouds {
+            position: fixed; top: 58px; left: 0; right: 0;
+            display: flex; justify-content: space-between; padding: 0 3%;
+            pointer-events: none; z-index: 0; opacity: 0.85;
+        }
+        .pixel-footer {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 74px;
+            pointer-events: none; z-index: 0; display: flex; justify-content: center;
+            background: linear-gradient(to top, #5c1914 0%, #5c1914 28px, transparent 28px);
+        }
+        .pixel-footer svg { height: 74px; width: auto; min-width: 100%; object-fit: cover; }
+
+        .pixel-font { font-family: 'Press Start 2P', monospace; }
+
+        #topbar, .container { position: relative; z-index: 2; }
         #topbar {
-            width: 100%; max-width: 1100px;
+            width: 100%; max-width: 1020px;
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-            padding: 10px 18px; border-radius: 16px; margin-bottom: 14px;
+            background: #2b0406; border: 4px solid #f5c542;
+            padding: 10px 16px; margin-bottom: 14px;
+            box-shadow: 0 5px 0 #1e4d2b;
         }
-        .brand {
-            font-weight: 900; font-size: 1.25rem; letter-spacing: -0.3px;
-            background: linear-gradient(90deg, #06b6d4, #ec4899);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
+        .hud-text { font-family: 'Press Start 2P', monospace; font-size: 0.72rem; line-height: 1.5; }
         .badge {
-            background: linear-gradient(135deg, #fde047, #f59e0b); color: #090914;
-            padding: 4px 12px; border-radius: 8px; font-weight: 900; letter-spacing: 3px; font-size: 1.05rem;
+            background: #f5c542; color: #2b0406; padding: 4px 8px;
+            font-family: 'Press Start 2P', monospace; font-size: 0.85rem;
+            border: 2px solid #fffdf5;
         }
         button {
-            border: none; border-radius: 12px; padding: 9px 14px;
-            font-weight: 700; cursor: pointer; font-size: 0.9rem; color: white;
-            font-family: inherit; transition: transform 0.1s, opacity 0.2s;
+            border: 3px solid #fffdf5; padding: 10px 14px;
+            font-family: 'Press Start 2P', monospace; font-size: 0.72rem;
+            cursor: pointer; color: white; box-shadow: 0 4px 0 rgba(0,0,0,0.45);
         }
-        button:active { transform: scale(0.96); }
-        .btn-primary {
-            background: linear-gradient(135deg, #ec4899, #8b5cf6);
-            box-shadow: 0 6px 24px rgba(236, 72, 153, 0.45);
-        }
-        .btn-teal {
-            background: linear-gradient(135deg, #06b6d4, #10b981); color: #090914;
-            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
-        }
-        .btn-sec { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); }
-        .btn-auto {
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
-            color: #cbd5e1;
-        }
-        .btn-auto.on {
-            background: linear-gradient(135deg, #10b981, #06b6d4);
-            color: #090914; border-color: transparent; box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
-        }
+        button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
+        .btn-primary { background: #1e6b3a; border-color: #f5c542; }
+        .btn-teal { background: #d99b1e; border-color: #fffdf5; color: #2b0406; }
+        .btn-sec { background: #7f1d1d; border-color: #f5c542; }
 
-        .container { width: 100%; max-width: 1100px; flex: 1; display: flex; flex-direction: column; }
+        .container { width: 100%; max-width: 1020px; flex: 1; display: flex; flex-direction: column; }
 
-        /* LOBBY */
+        /* Lobby */
         #lobby-view { display: grid; grid-template-columns: 310px 1fr; gap: 16px; flex: 1; }
-        @media (max-width: 820px) { #lobby-view { grid-template-columns: 1fr; } }
-        .panel { padding: 20px; border-radius: 22px; display: flex; flex-direction: column; gap: 14px; }
-        .qr-frame {
-            background: white; padding: 12px; border-radius: 16px; align-self: center;
-            box-shadow: 0 0 28px rgba(139, 92, 246, 0.35);
+        @media (max-width: 780px) { #lobby-view { grid-template-columns: 1fr; } }
+        .panel {
+            background: rgba(54, 7, 11, 0.92);
+            border: 4px solid #f5c542;
+            box-shadow: 0 0 0 4px #1e6b3a, 0 8px 20px rgba(0,0,0,0.5);
+            padding: 16px; display: flex; flex-direction: column; gap: 12px;
         }
+        #qr-box { background: white; padding: 8px; border: 4px solid #1e6b3a; align-self: center; }
         .players-list { display: flex; flex-wrap: wrap; gap: 8px; }
         .player-chip {
-            padding: 6px 14px; border-radius: 20px; font-weight: 700;
-            font-size: 0.92rem; color: #090914; animation: popIn 0.25s ease-out;
+            padding: 5px 10px; font-weight: bold; font-size: 0.95rem;
+            color: #1f0406; border: 2px solid #fffdf5;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.4);
         }
         .chips-grid { display: flex; flex-wrap: wrap; gap: 8px; }
         .genre-chip {
-            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18);
-            color: #e2e8f0; padding: 8px 14px; border-radius: 20px; font-size: 0.9rem;
+            background: #2b0406; border: 2px solid #f5c542; color: #fffdf5;
+            padding: 7px 11px; font-family: 'Pixelify Sans', sans-serif;
+            font-size: 0.95rem; font-weight: bold; box-shadow: 0 3px 0 #1a0203;
         }
-        .genre-chip.added {
-            background: linear-gradient(135deg, #06b6d4, #10b981);
-            color: #090914; border-color: transparent; font-weight: 900;
-        }
+        .genre-chip.added { background: #1e6b3a; border-color: #86efac; color: #fffdf5; }
         .search-row { display: flex; gap: 8px; }
-        input, select {
-            padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
-            background: rgba(9, 9, 20, 0.75); color: white; font-size: 0.95rem; font-family: inherit; outline: none;
+        input[type="text"], select {
+            padding: 9px; border: 3px solid #f5c542; background: #260406;
+            color: #fffdf5; font-family: 'Pixelify Sans', sans-serif; font-size: 1rem; font-weight: bold;
         }
-        input { flex: 1; }
-        input:focus { border-color: #ec4899; }
+        input[type="text"] { flex: 1; }
 
-        /* JUEGO */
+        /* Juego */
         #game-view {
             display: none; flex-direction: column; align-items: center;
-            justify-content: space-evenly; flex: 1; gap: 14px; text-align: center; padding: 6px 0;
+            justify-content: center; flex: 1; gap: 14px; text-align: center;
         }
-        .round-pill {
-            background: rgba(255,255,255,0.1); padding: 6px 18px; border-radius: 30px;
-            font-weight: 700; font-size: 1rem; color: #fde047; letter-spacing: 0.5px;
-        }
-        #stage-row {
-            display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; width: 100%;
+        .round-header {
+            font-family: 'Press Start 2P', monospace; font-size: 0.95rem;
+            color: #f5c542; text-shadow: 3px 3px 0 #2b0406; line-height: 1.5;
         }
         #cover-wrapper {
-            width: 230px; height: 230px; border-radius: 24px; overflow: hidden;
-            box-shadow: 0 0 45px rgba(236, 72, 153, 0.35), 0 16px 36px rgba(0,0,0,0.6);
-            border: 3px solid rgba(255,255,255,0.2); background: #1e1b4b; position: relative;
+            width: 230px; height: 230px; overflow: hidden;
+            border: 6px solid #f5c542;
+            box-shadow: 0 0 0 5px #1e6b3a, 0 10px 25px rgba(0,0,0,0.6);
+            background: #2b0406; display: flex; align-items: center; justify-content: center;
         }
-        #album-art { width: 100%; height: 100%; object-fit: cover; transition: filter 0.25s linear; }
-
-        /* Ecualizador animado */
-        .eq-bars {
-            display: flex; align-items: flex-end; gap: 5px; height: 34px; justify-content: center;
-        }
-        .eq-bar {
-            width: 6px; border-radius: 4px; background: linear-gradient(to top, #06b6d4, #ec4899);
-            height: 8px; transition: height 0.15s;
-        }
-        .eq-playing .eq-bar { animation: eqBounce 0.7s infinite ease-in-out alternate; }
-        .eq-playing .eq-bar:nth-child(2) { animation-delay: 0.15s; }
-        .eq-playing .eq-bar:nth-child(3) { animation-delay: 0.3s; }
-        .eq-playing .eq-bar:nth-child(4) { animation-delay: 0.1s; }
-        .eq-playing .eq-bar:nth-child(5) { animation-delay: 0.25s; }
-        @keyframes eqBounce { from { height: 6px; } to { height: 34px; } }
-
-        .timer-wrap {
-            width: 100%; max-width: 540px; display: flex; align-items: center; gap: 12px;
-        }
+        #album-art { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s linear; }
         .timer-bar-bg {
-            flex: 1; height: 14px; background: rgba(255,255,255,0.12);
-            border-radius: 10px; overflow: hidden;
+            width: 100%; max-width: 520px; height: 20px;
+            background: #2b0406; border: 3px solid #f5c542; padding: 2px;
         }
-        #timer-bar {
-            height: 100%; width: 100%;
-            background: linear-gradient(90deg, #06b6d4, #ec4899);
-            transition: width 0.1s linear;
-        }
-        #timer-sec { font-weight: 900; font-size: 1.25rem; min-width: 42px; color: #fde047; }
-
-        .live-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 720px; }
-        .live-pill {
-            padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; font-weight: 700;
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-            color: #94a3b8; transition: all 0.2s;
-        }
-        .live-pill.answered {
-            background: rgba(16, 185, 129, 0.25); border-color: #10b981;
-            color: #ffffff; transform: scale(1.06);
-        }
-
+        #timer-bar { height: 100%; width: 100%; background: #22c55e; transition: width 0.1s linear, background 0.3s; }
         .reveal-card {
-            padding: 18px 26px; border-radius: 20px; width: 100%; max-width: 560px;
-            animation: popIn 0.3s ease-out;
+            background: #2b0406; border: 4px solid #f5c542;
+            box-shadow: 0 0 0 4px #1e6b3a;
+            padding: 14px 20px; width: 100%; max-width: 580px;
         }
-        .leaderboard {
-            width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px;
-        }
+        .leaderboard { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px; }
         .lb-row {
             display: flex; justify-content: space-between; align-items: center;
-            background: rgba(255,255,255,0.07); padding: 10px 16px; border-radius: 12px;
-            font-weight: 700; border: 1px solid rgba(255,255,255,0.08);
+            background: #2b0406; border: 3px solid #f5c542;
+            padding: 9px 14px; font-weight: bold; font-size: 1.1rem;
         }
-        .podium {
-            display: flex; align-items: flex-end; justify-content: center; gap: 14px;
-            width: 100%; max-width: 600px; margin: 10px 0;
-        }
-        .pod-col {
-            flex: 1; border-radius: 18px 18px 10px 10px; padding: 14px 8px;
-            display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-            font-weight: 900; animation: popIn 0.4s ease-out;
-        }
-        .pod-1 { background: linear-gradient(180deg, rgba(250,204,21,0.35), rgba(245,158,11,0.12)); border: 2px solid #fde047; min-height: 170px; order: 2; }
-        .pod-2 { background: linear-gradient(180deg, rgba(203,213,225,0.28), rgba(148,163,184,0.1)); border: 2px solid #cbd5e1; min-height: 135px; order: 1; }
-        .pod-3 { background: linear-gradient(180deg, rgba(251,146,60,0.28), rgba(194,65,12,0.1)); border: 2px solid #fb923c; min-height: 110px; order: 3; }
-
-        @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
     </style>
 </head>
 <body>
-    <div id="topbar" class="glass">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <span id="net-status" style="font-size:0.9rem;">🟡 Conectando...</span>
-            <span class="brand">BEAT PARTY</span>
+    <canvas id="snow-bg"></canvas>
+
+    <!-- Nubes Pixel Art -->
+    <div class="pixel-clouds">
+        <svg width="110" height="44" viewBox="0 0 22 9" shape-rendering="crispEdges">
+            <rect x="6" y="1" width="6" height="2" fill="#d9f1fa"/>
+            <rect x="4" y="3" width="12" height="2" fill="#d9f1fa"/>
+            <rect x="1" y="5" width="19" height="2" fill="#7cc4de"/>
+            <rect x="0" y="7" width="22" height="2" fill="#7cc4de"/>
+        </svg>
+        <svg width="120" height="48" viewBox="0 0 22 9" shape-rendering="crispEdges">
+            <rect x="9" y="1" width="6" height="2" fill="#d9f1fa"/>
+            <rect x="6" y="3" width="12" height="2" fill="#d9f1fa"/>
+            <rect x="2" y="5" width="18" height="2" fill="#7cc4de"/>
+            <rect x="0" y="7" width="22" height="2" fill="#7cc4de"/>
+        </svg>
+    </div>
+
+    <div id="topbar">
+        <div class="hud-text">
+            ❤️❤️❤️ <span id="net-status">🟡 CONECTANDO...</span>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <button class="btn-auto" id="btn-auto-next">⚡ Auto-siguiente (3s): OFF</button>
-            <span>Sala: <span id="room-code-text" class="badge">----</span></span>
-            <button class="btn-sec" id="btn-back-lobby" style="display:none;">Menú</button>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="hud-text" id="hud-level">SALA: <span id="room-code-text" class="badge">----</span></span>
+            <button class="btn-sec" id="btn-back-lobby" style="display:none; padding:6px 10px; font-size:0.65rem;">MENÚ</button>
         </div>
     </div>
 
     <div class="container">
         <!-- LOBBY -->
         <div id="lobby-view">
-            <div class="panel glass" style="align-items:center; text-align:center;">
-                <h3 style="margin:0;">Escanea con tu celular</h3>
-                <div class="qr-frame" id="qr-box"></div>
-                <div>Código: <span id="modal-code" class="badge">----</span></div>
+            <div class="panel" style="align-items:center; text-align:center;">
+                <h3 class="pixel-font" style="margin:0; font-size:0.82rem; color:#f5c542;">🎄 ESCANEA PARA JUGAR</h3>
+                <div id="qr-box"></div>
+                <div style="font-size:1.1rem;">Código: <span id="modal-code" class="badge">----</span></div>
                 <div style="width:100%; text-align:left; margin-top:4px;">
-                    <div style="font-size:0.9rem; color:#94a3b8; font-weight:700;">JUGADORES (<span id="player-count">0</span>)</div>
+                    <strong class="pixel-font" style="font-size:0.7rem; color:#fde68a;">PLAYERS (<span id="player-count">0</span>):</strong>
                     <div class="players-list" id="players-list" style="margin-top:8px;">
-                        <span style="opacity:0.55; font-size:0.9rem;">Esperando celulares...</span>
+                        <span style="opacity:0.75; font-size:0.95rem;">Esperando celulares...</span>
                     </div>
                 </div>
             </div>
 
-            <div class="panel glass">
-                <h3 style="margin:0;">1. Arma la mezcla musical</h3>
+            <div class="panel">
+                <h3 class="pixel-font" style="margin:0; font-size:0.82rem; color:#f5c542;">1. ELIGE O MEZCLA MÚSICA</h3>
                 <div class="chips-grid" id="preset-chips"></div>
 
                 <div class="search-row">
-                    <input id="custom-search" type="text" placeholder="Busca artista o género (ej. Shakira, Queen)...">
-                    <button class="btn-sec" id="btn-add-search">+ Agregar</button>
+                    <input id="custom-search" type="text" placeholder="Busca artista o género (ej. Shakira)...">
+                    <button class="btn-sec" id="btn-add-search">+ AGREGAR</button>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(9,9,20,0.55); padding:10px 14px; border-radius:12px;">
-                    <span>Canciones listas: <strong id="pool-count" style="color:#06b6d4; font-size:1.15rem;">0</strong></span>
-                    <button class="btn-sec" id="btn-clear-pool" style="padding:6px 12px; font-size:0.82rem;">Limpiar</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#260406; border:2px solid #1e6b3a; padding:8px 12px;">
+                    <span>Canciones listas: <strong id="pool-count" style="color:#4ade80; font-size:1.2rem;">0</strong></span>
+                    <button class="btn-sec" id="btn-clear-pool" style="padding:6px 10px; font-size:0.65rem;">LIMPIAR</button>
                 </div>
 
-                <h3 style="margin:2px 0 0;">2. Opciones de partida</h3>
+                <h3 class="pixel-font" style="margin:2px 0 0; font-size:0.82rem; color:#f5c542;">2. REGLAS</h3>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                     <select id="round-count">
                         <option value="5">5 canciones</option>
@@ -233,53 +192,117 @@
                         <option value="song">Adivinar Canción</option>
                         <option value="artist">Adivinar Artista</option>
                     </select>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:1rem;">
+                        <input type="checkbox" id="auto-next" style="width:18px; height:18px; accent-color:#f5c542;"> Auto-siguiente (5s)
+                    </label>
                 </div>
 
-                <div id="lobby-msg" style="color:#fde047; font-size:0.92rem; min-height:20px;"></div>
-                <button class="btn-primary" id="btn-start" style="font-size:1.15rem; padding:16px;">▶ ¡EMPEZAR PARTIDA!</button>
+                <div id="lobby-msg" style="color:#fde68a; font-size:1rem; min-height:20px;"></div>
+                <button class="btn-primary" id="btn-start" style="font-size:0.9rem; padding:16px;">▶ START GAME!</button>
             </div>
         </div>
 
         <!-- JUEGO -->
         <div id="game-view">
-            <div class="round-pill" id="round-header">RONDA 1 DE 10</div>
+            <div class="round-header" id="round-header">LEVEL 1-1</div>
+            <div id="countdown-banner" style="font-size:1.45rem; font-weight:bold;"></div>
 
-            <div id="stage-row">
-                <div id="cover-wrapper">
-                    <img id="album-art" src="" alt="Portada">
-                </div>
-                <div style="display:flex; flex-direction:column; gap:10px; align-items:center; min-width:220px;">
-                    <div class="eq-bars" id="eq-bars">
-                        <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
-                    </div>
-                    <div id="countdown-banner" style="font-size:1.7rem; font-weight:900;">¡Prepárense!</div>
-                    <button class="btn-sec" id="btn-unmute" style="display:none; background:#f59e0b; color:#090914;">🔊 Toca para activar audio</button>
-                </div>
+            <div id="cover-wrapper">
+                <img id="album-art" src="" alt="Portada">
             </div>
 
-            <div class="timer-wrap" id="timer-wrap">
-                <div class="timer-bar-bg"><div id="timer-bar"></div></div>
-                <span id="timer-sec">15s</span>
+            <div class="timer-bar-bg"><div id="timer-bar"></div></div>
+            <div id="answer-status" style="font-size:1.15rem; color:#fde68a;"></div>
+
+            <div class="reveal-card" id="reveal-card" style="display:none;">
+                <div style="font-size:1.45rem; font-weight:bold; color:#f5c542;" id="reveal-song"></div>
+                <div style="font-size:1.1rem; color:#86efac; margin-top:4px;" id="reveal-artist"></div>
             </div>
 
-            <div class="live-players" id="live-players"></div>
-
-            <div class="reveal-card glass" id="reveal-card" style="display:none;">
-                <div style="font-size:1.45rem; font-weight:900; color:#fde047;" id="reveal-song"></div>
-                <div style="font-size:1.05rem; color:#cbd5e1; margin-top:4px;" id="reveal-artist"></div>
-            </div>
-
-            <div id="podium" class="podium" style="display:none;"></div>
             <div class="leaderboard" id="leaderboard"></div>
 
-            <button class="btn-teal" id="btn-next" style="display:none; font-size:1.1rem; padding:14px 30px;">Siguiente canción ▶</button>
+            <button class="btn-teal" id="btn-next" style="display:none; padding:14px 24px;">NEXT TRACK ▶</button>
         </div>
+    </div>
+
+    <!-- Suelo pixel art navideño -->
+    <div class="pixel-footer">
+        <svg viewBox="0 0 240 36" shape-rendering="crispEdges">
+            <!-- Arbol izquierdo 1 -->
+            <rect x="17" y="4" width="2" height="2" fill="#f5c542"/>
+            <rect x="15" y="6" width="6" height="4" fill="#1e6b3a"/>
+            <rect x="12" y="10" width="12" height="5" fill="#144d29"/>
+            <rect x="9" y="15" width="18" height="7" fill="#1e6b3a"/>
+            <rect x="16" y="22" width="4" height="3" fill="#5c2b14"/>
+            <rect x="14" y="11" width="2" height="2" fill="#e63946"/><rect x="19" y="17" width="2" height="2" fill="#f5c542"/>
+            <!-- Arbol izquierdo 2 -->
+            <rect x="44" y="10" width="2" height="2" fill="#f5c542"/>
+            <rect x="42" y="12" width="6" height="4" fill="#2d8b4e"/>
+            <rect x="39" y="16" width="12" height="6" fill="#1e6b3a"/>
+            <rect x="43" y="22" width="4" height="3" fill="#5c2b14"/>
+            <!-- Monedas y Regalo Central -->
+            <rect x="96" y="14" width="6" height="6" fill="#f5c542"/><rect x="98" y="16" width="2" height="2" fill="#b45309"/>
+            <rect x="138" y="14" width="6" height="6" fill="#f5c542"/><rect x="140" y="16" width="2" height="2" fill="#b45309"/>
+            <rect x="117" y="4" width="6" height="6" fill="#f5c542"/><rect x="119" y="6" width="2" height="2" fill="#b45309"/>
+            <rect x="110" y="13" width="20" height="12" fill="#1e6b3a"/>
+            <rect x="118" y="13" width="4" height="12" fill="#e63946"/>
+            <rect x="110" y="17" width="20" height="3" fill="#e63946"/>
+            <rect x="114" y="10" width="5" height="3" fill="#e63946"/>
+            <rect x="121" y="10" width="5" height="3" fill="#e63946"/>
+            <!-- Arbol derecho 1 -->
+            <rect x="194" y="10" width="2" height="2" fill="#f5c542"/>
+            <rect x="192" y="12" width="6" height="4" fill="#2d8b4e"/>
+            <rect x="189" y="16" width="12" height="6" fill="#1e6b3a"/>
+            <rect x="193" y="22" width="4" height="3" fill="#5c2b14"/>
+            <!-- Arbol derecho 2 -->
+            <rect x="221" y="4" width="2" height="2" fill="#f5c542"/>
+            <rect x="219" y="6" width="6" height="4" fill="#1e6b3a"/>
+            <rect x="216" y="10" width="12" height="5" fill="#144d29"/>
+            <rect x="213" y="15" width="18" height="7" fill="#1e6b3a"/>
+            <rect x="220" y="22" width="4" height="3" fill="#5c2b14"/>
+            <rect x="218" y="12" width="2" height="2" fill="#f5c542"/><rect x="224" y="18" width="2" height="2" fill="#e63946"/>
+            <!-- Nieve y ladrillos -->
+            <rect x="0" y="25" width="240" height="4" fill="#eff6ff"/>
+            <rect x="0" y="29" width="240" height="7" fill="#8f2e24"/>
+            <rect x="10" y="31" width="18" height="2" fill="#5c1914"/>
+            <rect x="48" y="33" width="22" height="2" fill="#5c1914"/>
+            <rect x="105" y="31" width="20" height="2" fill="#5c1914"/>
+            <rect x="165" y="33" width="22" height="2" fill="#5c1914"/>
+            <rect x="208" y="31" width="18" height="2" fill="#5c1914"/>
+        </svg>
     </div>
 
     <audio id="player-audio" preload="auto"></audio>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.15.2/dist/mqtt.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
+        // Nieve pixel art en canvas
+        (function initSnow() {
+            const c = document.getElementById('snow-bg');
+            const ctx = c.getContext('2d');
+            let flakes = [];
+            function resize() {
+                c.width = window.innerWidth; c.height = window.innerHeight;
+                flakes = Array.from({ length: 48 }, () => ({
+                    x: Math.random() * c.width, y: Math.random() * c.height,
+                    s: Math.random() > 0.5 ? 4 : 6, v: 0.4 + Math.random() * 0.9
+                }));
+            }
+            window.addEventListener('resize', resize);
+            resize();
+            function tick() {
+                ctx.clearRect(0, 0, c.width, c.height);
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                flakes.forEach(f => {
+                    f.y += f.v;
+                    if (f.y > c.height) { f.y = -6; f.x = Math.random() * c.width; }
+                    ctx.fillRect(Math.floor(f.x / 4) * 4, Math.floor(f.y / 4) * 4, f.s, f.s);
+                });
+                requestAnimationFrame(tick);
+            }
+            tick();
+        })();
+
         const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
         const COLORS = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#A78BFA', '#FF9F1C', '#F472B6', '#60A5FA', '#34D399'];
         const PRESETS = [
@@ -302,39 +325,21 @@
         });
 
         const players = new Map();
-        let songPool = [], quizSongs = [];
-        let currentRound = 0, roundState = 'lobby';
-        let roundTimer = null, autoNextTimer = null;
-        let timeLeft = 15, currentCorrectIdx = 0, currentCorrectText = '', currentMode = 'song';
-        let autoNextEnabled = false;
+        let songPool = [];
+        let quizSongs = [];
+        let currentRound = 0;
+        let roundState = 'lobby';
+        let roundTimer = null;
+        let autoNextTimer = null;
+        let timeLeft = 15;
+        let currentCorrectIdx = 0;
+        let currentCorrectText = '';
+        let currentMode = 'song';
 
         const audio = document.getElementById('player-audio');
         const netStatus = document.getElementById('net-status');
         const lobbyMsg = document.getElementById('lobby-msg');
-        const btnAutoNext = document.getElementById('btn-auto-next');
-        const btnNext = document.getElementById('btn-next');
-        const btnUnmute = document.getElementById('btn-unmute');
 
-        function updateAutoNextBtn() {
-            btnAutoNext.classList.toggle('on', autoNextEnabled);
-            btnAutoNext.textContent = `⚡ Auto-siguiente (3s): ${autoNextEnabled ? 'ON' : 'OFF'}`;
-        }
-
-        btnAutoNext.onclick = () => {
-            autoNextEnabled = !autoNextEnabled;
-            updateAutoNextBtn();
-            if (!autoNextEnabled && autoNextTimer) {
-                clearInterval(autoNextTimer);
-                autoNextTimer = null;
-                if (roundState === 'reveal') {
-                    btnNext.textContent = currentRound >= quizSongs.length ? 'Ver Ganadores 🏆' : 'Siguiente canción ▶';
-                }
-            } else if (autoNextEnabled && roundState === 'reveal' && !autoNextTimer) {
-                startAutoNextCountdown();
-            }
-        };
-
-        // MQTT
         const client = mqtt.connect(BROKER_URL, {
             clientId: 'pm_host_' + roomCode + '_' + Math.random().toString(36).slice(2, 6),
             clean: true, connectTimeout: 6000
@@ -342,11 +347,11 @@
 
         client.on('connect', () => {
             client.subscribe(`picomusica26/${roomCode}/to-host`, (err) => {
-                if (!err) netStatus.textContent = '🟢 En línea';
+                if (!err) netStatus.textContent = '🟢 ONLINE';
             });
         });
-        client.on('reconnect', () => { netStatus.textContent = '🟡 Reconectando...'; });
-        client.on('error', () => { netStatus.textContent = '🔴 Error'; });
+        client.on('reconnect', () => { netStatus.textContent = '🟡 RECONECTANDO'; });
+        client.on('error', () => { netStatus.textContent = '🔴 ERROR RED'; });
 
         client.on('message', (topic, payload) => {
             let data;
@@ -357,7 +362,7 @@
                 if (!players.has(cid)) {
                     const color = COLORS[players.size % COLORS.length];
                     players.set(cid, {
-                        id: cid, name: (data.name || 'Jugador').slice(0, 14),
+                        id: cid, name: (data.name || 'PLAYER').slice(0, 14),
                         color, score: 0, has5050: true, answeredRound: 0,
                         lastChoice: -1, lastPoints: 0, lastCorrect: false
                     });
@@ -385,7 +390,7 @@
                         p.lastCorrect = false;
                         p.lastPoints = 0;
                     }
-                    renderLivePlayers();
+                    updateAnswerCounter();
                     if (Array.from(players.values()).every(pl => pl.answeredRound === currentRound)) {
                         revealRound();
                     }
@@ -400,7 +405,7 @@
             document.getElementById('player-count').textContent = players.size;
             const list = document.getElementById('players-list');
             if (players.size === 0) {
-                list.innerHTML = '<span style="opacity:0.55; font-size:0.9rem;">Esperando celulares...</span>';
+                list.innerHTML = '<span style="opacity:0.75; font-size:0.95rem;">Esperando celulares...</span>';
                 return;
             }
             list.innerHTML = '';
@@ -408,12 +413,11 @@
                 const chip = document.createElement('div');
                 chip.className = 'player-chip';
                 chip.style.background = p.color;
-                chip.textContent = p.name;
+                chip.textContent = '🎅 ' + p.name;
                 list.appendChild(chip);
             });
         }
 
-        // iTunes JSONP
         function cleanTitle(str) {
             return str
                 .replace(/\s*\(.*?\)/g, '')
@@ -426,10 +430,18 @@
             return new Promise((resolve, reject) => {
                 const cbName = '__itunes_' + Math.random().toString(36).slice(2, 9);
                 const script = document.createElement('script');
-                const timer = setTimeout(() => { delete window[cbName]; script.remove(); reject(); }, 8000);
-                window[cbName] = (res) => { clearTimeout(timer); delete window[cbName]; script.remove(); resolve(res.results || []); };
+                const timer = setTimeout(() => {
+                    delete window[cbName]; script.remove(); reject(new Error('Tiempo agotado'));
+                }, 8000);
+
+                window[cbName] = (res) => {
+                    clearTimeout(timer); delete window[cbName]; script.remove(); resolve(res.results || []);
+                };
+
                 script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&country=MX&limit=50&callback=${cbName}`;
-                script.onerror = () => { clearTimeout(timer); delete window[cbName]; script.remove(); reject(); };
+                script.onerror = () => {
+                    clearTimeout(timer); delete window[cbName]; script.remove(); reject(new Error('Error de red'));
+                };
                 document.body.appendChild(script);
             });
         }
@@ -440,12 +452,14 @@
                 const results = await fetchSongsJSONP(term);
                 let added = 0;
                 const seenTitles = new Set(songPool.map(s => s.title.toLowerCase()));
+
                 results.forEach(item => {
                     if (!item.previewUrl || !item.trackName || !item.artistName) return;
-                    const raw = item.trackName.toLowerCase();
-                    if (raw.includes('karaoke') || raw.includes('tribute')) return;
+                    const rawLower = item.trackName.toLowerCase();
+                    if (rawLower.includes('karaoke') || rawLower.includes('tribute')) return;
                     const title = cleanTitle(item.trackName);
                     if (!title || seenTitles.has(title.toLowerCase())) return;
+
                     seenTitles.add(title.toLowerCase());
                     songPool.push({
                         id: item.trackId, title, artist: cleanTitle(item.artistName),
@@ -454,6 +468,7 @@
                     });
                     added++;
                 });
+
                 document.getElementById('pool-count').textContent = songPool.length;
                 lobbyMsg.textContent = added > 0 ? `+${added} canciones agregadas.` : 'No se encontraron canciones nuevas.';
                 if (chipEl && added > 0) chipEl.classList.add('added');
@@ -477,7 +492,8 @@
         };
 
         document.getElementById('btn-clear-pool').onclick = () => {
-            songPool = []; document.getElementById('pool-count').textContent = '0';
+            songPool = [];
+            document.getElementById('pool-count').textContent = '0';
             document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('added'));
             lobbyMsg.textContent = 'Lista limpiada.';
         };
@@ -493,36 +509,33 @@
 
         document.getElementById('btn-start').onclick = () => {
             if (players.size === 0) { lobbyMsg.textContent = 'Conecta al menos 1 celular primero.'; return; }
-            if (songPool.length < 4) { lobbyMsg.textContent = 'Agrega al menos 4 canciones primero.'; return; }
+            if (songPool.length < 4) { lobbyMsg.textContent = 'Agrega al menos 4 canciones arriba.'; return; }
             currentMode = document.getElementById('game-mode').value;
             if (currentMode === 'artist' && new Set(songPool.map(s => s.artist.toLowerCase())).size < 4) {
-                lobbyMsg.textContent = 'Para adivinar artista agrega al menos 4 artistas distintos.'; return;
+                lobbyMsg.textContent = 'Necesitas al menos 4 artistas distintos para ese modo.'; return;
             }
 
             audio.muted = true;
             audio.src = songPool[0].previewUrl;
             audio.play().then(() => { audio.pause(); audio.muted = false; }).catch(() => { audio.muted = false; });
 
-            const requested = Number(document.getElementById('round-count').value);
-            quizSongs = shuffle(songPool).slice(0, Math.min(requested, songPool.length));
+            const requestedRounds = Number(document.getElementById('round-count').value);
+            quizSongs = shuffle(songPool).slice(0, Math.min(requestedRounds, songPool.length));
             currentRound = 0;
+
             players.forEach(p => { p.score = 0; p.has5050 = true; p.answeredRound = 0; });
 
             document.getElementById('lobby-view').style.display = 'none';
             document.getElementById('game-view').style.display = 'flex';
             document.getElementById('btn-back-lobby').style.display = 'inline-block';
-            document.getElementById('stage-row').style.display = 'flex';
-            document.getElementById('timer-wrap').style.display = 'flex';
-            document.getElementById('podium').style.display = 'none';
 
             startNextRound();
         };
 
         function startNextRound() {
             if (roundTimer) clearInterval(roundTimer);
-            if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
+            if (autoNextTimer) clearTimeout(autoNextTimer);
             audio.pause();
-            btnUnmute.style.display = 'none';
 
             currentRound++;
             if (currentRound > quizSongs.length) { showGameOver(); return; }
@@ -533,11 +546,11 @@
             currentCorrectText = correctText;
 
             const distractors = [];
-            const used = new Set([correctText.toLowerCase()]);
-            for (const cand of shuffle(songPool)) {
-                const label = isArtist ? cand.artist : cand.title;
-                if (!used.has(label.toLowerCase())) {
-                    used.add(label.toLowerCase());
+            const usedLabels = new Set([correctText.toLowerCase()]);
+            for (const candidate of shuffle(songPool)) {
+                const label = isArtist ? candidate.artist : candidate.title;
+                if (!usedLabels.has(label.toLowerCase())) {
+                    usedLabels.add(label.toLowerCase());
                     distractors.push(label);
                     if (distractors.length === 3) break;
                 }
@@ -550,21 +563,18 @@
             players.forEach(p => { p.answeredRound = 0; p.lastCorrect = false; p.lastPoints = 0; });
 
             roundState = 'prep';
-            document.getElementById('round-header').textContent = `RONDA ${currentRound} DE ${quizSongs.length} • ${isArtist ? '¿QUIÉN CANTA?' : '¿QUÉ CANCIÓN ES?'}`;
-            document.getElementById('countdown-banner').textContent = '¡Prepárense! 🎵';
-            document.getElementById('eq-bars').classList.remove('eq-playing');
+            document.getElementById('round-header').textContent = `LEVEL 1-${currentRound} (${quizSongs.length})`;
+            document.getElementById('countdown-banner').textContent = isArtist ? '🎤 ¿QUIÉN CANTA?' : '🎵 ¿QUÉ CANCIÓN ES?';
             document.getElementById('reveal-card').style.display = 'none';
             document.getElementById('leaderboard').innerHTML = '';
-            document.getElementById('live-players').style.display = 'flex';
-            btnNext.style.display = 'none';
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('answer-status').textContent = 'Enviando opciones a los celulares...';
             document.getElementById('timer-bar').style.width = '100%';
-            document.getElementById('timer-bar').style.background = 'linear-gradient(90deg, #06b6d4, #ec4899)';
-            document.getElementById('timer-sec').textContent = '15s';
+            document.getElementById('timer-bar').style.background = '#22c55e';
 
             const artImg = document.getElementById('album-art');
             artImg.src = target.art;
             artImg.style.filter = 'blur(26px)';
-            renderLivePlayers();
 
             client.publish(`picomusica26/${roomCode}/to-all`, JSON.stringify({
                 type: 'question', round: currentRound, options, eliminate
@@ -576,58 +586,28 @@
             setTimeout(() => {
                 if (roundState !== 'prep') return;
                 roundState = 'playing';
-                document.getElementById('countdown-banner').textContent = '¡Escucha! 🎧';
-                document.getElementById('eq-bars').classList.add('eq-playing');
+                document.getElementById('countdown-banner').textContent = '🎧 ¡ESCUCHA!';
+                updateAnswerCounter();
 
                 audio.play().then(() => {
                     if (audio.duration && audio.duration > 22) audio.currentTime = 6;
-                }).catch(() => {
-                    btnUnmute.style.display = 'inline-block';
-                });
+                }).catch(() => {});
 
                 timeLeft = 15;
                 roundTimer = setInterval(() => {
                     timeLeft -= 0.1;
                     if (timeLeft <= 0) { timeLeft = 0; revealRound(); return; }
                     const bar = document.getElementById('timer-bar');
-                    bar.style.width = (timeLeft / 15) * 100 + '%';
-                    if (timeLeft < 5) bar.style.background = '#f43f5e';
-                    document.getElementById('timer-sec').textContent = Math.ceil(timeLeft) + 's';
+                    bar.style.width = ((timeLeft / 15) * 100) + '%';
+                    if (timeLeft < 5) bar.style.background = '#ef4444';
                     artImg.style.filter = `blur(${(4 + 22 * (timeLeft / 15)).toFixed(1)}px)`;
                 }, 100);
             }, 1800);
         }
 
-        btnUnmute.onclick = () => {
-            audio.play().then(() => { btnUnmute.style.display = 'none'; }).catch(() => {});
-        };
-
-        function renderLivePlayers() {
-            const box = document.getElementById('live-players');
-            box.innerHTML = '';
-            players.forEach(p => {
-                const pill = document.createElement('div');
-                const done = p.answeredRound === currentRound;
-                pill.className = 'live-pill' + (done ? ' answered' : '');
-                pill.textContent = (done ? '✅ ' : '⏳ ') + p.name;
-                box.appendChild(pill);
-            });
-        }
-
-        function startAutoNextCountdown() {
-            let secs = 3;
-            const labelBase = currentRound >= quizSongs.length ? 'Podio final' : 'Siguiente canción';
-            btnNext.textContent = `${labelBase} en ${secs}... ▶`;
-            autoNextTimer = setInterval(() => {
-                secs--;
-                if (secs <= 0) {
-                    clearInterval(autoNextTimer);
-                    autoNextTimer = null;
-                    startNextRound();
-                } else {
-                    btnNext.textContent = `${labelBase} en ${secs}... ▶`;
-                }
-            }, 1000);
+        function updateAnswerCounter() {
+            const answered = Array.from(players.values()).filter(p => p.answeredRound === currentRound).length;
+            document.getElementById('answer-status').textContent = `Respondieron: ${answered} / ${players.size}`;
         }
 
         function revealRound() {
@@ -637,11 +617,8 @@
 
             const target = quizSongs[currentRound - 1];
             document.getElementById('album-art').style.filter = 'blur(0px)';
-            document.getElementById('eq-bars').classList.remove('eq-playing');
-            document.getElementById('countdown-banner').textContent = '✨ ¡Respuesta!';
+            document.getElementById('countdown-banner').textContent = '🎁 ¡TIEMPO!';
             document.getElementById('timer-bar').style.width = '0%';
-            document.getElementById('timer-sec').textContent = '0s';
-            document.getElementById('live-players').style.display = 'none';
             document.getElementById('reveal-card').style.display = 'block';
             document.getElementById('reveal-song').textContent = target.title;
             document.getElementById('reveal-artist').textContent = target.artist;
@@ -654,11 +631,13 @@
             });
 
             renderLeaderboard(false);
+            const btnNext = document.getElementById('btn-next');
+            const isLast = currentRound >= quizSongs.length;
+            btnNext.textContent = isLast ? 'VER GANADORES 🏆' : 'NEXT TRACK ▶';
             btnNext.style.display = 'inline-block';
-            if (autoNextEnabled) {
-                startAutoNextCountdown();
-            } else {
-                btnNext.textContent = currentRound >= quizSongs.length ? 'Ver Ganadores 🏆' : 'Siguiente canción ▶';
+
+            if (document.getElementById('auto-next').checked) {
+                autoNextTimer = setTimeout(startNextRound, 5000);
             }
         }
 
@@ -666,48 +645,25 @@
             const lb = document.getElementById('leaderboard');
             lb.innerHTML = '';
             const sorted = Array.from(players.values()).sort((a, b) => b.score - a.score);
-
-            if (isFinal) {
-                const pod = document.getElementById('podium');
-                pod.innerHTML = '';
-                pod.style.display = 'flex';
-                const medals = ['🥇', '🥈', '🥉'];
-                sorted.slice(0, 3).forEach((p, idx) => {
-                    const col = document.createElement('div');
-                    col.className = `pod-col pod-${idx + 1}`;
-                    col.innerHTML = `<div style="font-size:2rem;">${medals[idx]}</div><div style="color:${p.color}; font-size:1.15rem; margin:4px 0;">${p.name}</div><div style="color:#fde047;">${p.score} pts</div>`;
-                    pod.appendChild(col);
-                });
-                sorted.slice(3).forEach((p, idx) => {
-                    const row = document.createElement('div');
-                    row.className = 'lb-row';
-                    row.style.borderLeft = `6px solid ${p.color}`;
-                    row.innerHTML = `<span>${idx + 4}. ${p.name}</span><span>${p.score} pts</span>`;
-                    lb.appendChild(row);
-                });
-                return;
-            }
-
-            sorted.slice(0, 5).forEach((p, idx) => {
-                const delta = p.lastPoints > 0 ? `<span style="color:#34d399; font-size:0.85rem; margin-left:8px;">+${p.lastPoints}</span>` : '';
+            sorted.forEach((p, idx) => {
+                const medal = isFinal ? (idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : `${idx + 1}. `) : `${idx + 1}. `;
                 const row = document.createElement('div');
                 row.className = 'lb-row';
-                row.style.borderLeft = `6px solid ${p.color}`;
-                row.innerHTML = `<span>${idx + 1}. ${p.name}${delta}</span><span style="color:#fde047;">${p.score} pts</span>`;
+                row.style.borderLeft = `8px solid ${p.color}`;
+                row.innerHTML = `<span>${medal}${p.name}</span><span style="color:#f5c542;">🪙 ${String(p.score).padStart(4, '0')}</span>`;
                 lb.appendChild(row);
             });
         }
 
         function showGameOver() {
             roundState = 'gameover';
-            if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
             audio.pause();
-            document.getElementById('round-header').textContent = '🎉 ¡FIN DE LA PARTIDA!';
-            document.getElementById('stage-row').style.display = 'none';
-            document.getElementById('timer-wrap').style.display = 'none';
+            document.getElementById('round-header').textContent = '🎄 COURSE CLEAR! 🎄';
+            document.getElementById('countdown-banner').textContent = '🏆 PODIO FINAL';
+            document.getElementById('cover-wrapper').style.display = 'none';
+            document.querySelector('.timer-bar-bg').style.display = 'none';
             document.getElementById('reveal-card').style.display = 'none';
-            document.getElementById('live-players').style.display = 'none';
-            btnNext.style.display = 'none';
+            document.getElementById('answer-status').textContent = '';
 
             players.forEach(p => {
                 client.publish(`picomusica26/${roomCode}/to-ctrl/${p.id}`, JSON.stringify({
@@ -716,15 +672,18 @@
             });
 
             renderLeaderboard(true);
+            document.getElementById('btn-next').style.display = 'none';
         }
 
-        btnNext.onclick = startNextRound;
+        document.getElementById('btn-next').onclick = startNextRound;
 
         document.getElementById('btn-back-lobby').onclick = () => {
             if (roundTimer) clearInterval(roundTimer);
-            if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
+            if (autoNextTimer) clearTimeout(autoNextTimer);
             audio.pause();
             roundState = 'lobby';
+            document.getElementById('cover-wrapper').style.display = 'flex';
+            document.querySelector('.timer-bar-bg').style.display = 'block';
             document.getElementById('game-view').style.display = 'none';
             document.getElementById('btn-back-lobby').style.display = 'none';
             document.getElementById('lobby-view').style.display = 'grid';
