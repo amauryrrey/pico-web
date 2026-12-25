@@ -3,493 +3,319 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pico Web - Pantalla Principal</title>
+    <title>Pico Web - Control</title>
     <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
         body {
             margin: 0;
-            background: #12121e;
+            padding: 15px;
+            height: 100dvh;
+            width: 100vw;
+            background: #1a1a2e;
             color: white;
             font-family: system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+        #setup-screen {
+            height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100dvh;
-            overflow: hidden;
+            gap: 16px;
+            text-align: center;
+            max-width: 380px;
+            margin: 0 auto;
         }
-        #topbar {
-            width: 1000px;
-            max-width: 96vw;
+        .card {
+            width: 100%;
+            background: #252545;
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        input {
+            padding: 12px;
+            font-size: 1.6rem;
+            text-align: center;
+            letter-spacing: 6px;
+            border-radius: 10px;
+            border: 2px solid #4e4e8a;
+            background: #12121e;
+            color: white;
+            font-weight: bold;
+            width: 100%;
+        }
+        button, .link-btn {
+            padding: 14px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: block;
+            text-align: center;
+        }
+        .btn-join { background: #e94560; }
+        .btn-join:disabled { opacity: 0.6; }
+        .btn-host { background: #2ec4b6; color: #12121e; }
+        #status-msg { color: #ffe66d; font-size: 0.95rem; min-height: 22px; }
+
+        #controller-screen {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        #header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 8px;
-            background: #1f1f35;
             padding: 8px 16px;
-            border-radius: 10px;
-            box-sizing: border-box;
-            font-size: 0.95rem;
-        }
-        .badge {
-            background: #ffe66d;
-            color: #12121e;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-        button {
-            background: #4e4e8a;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        #game-wrapper {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        canvas {
-            background: #FFFDF7;
             border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            max-width: 96vw;
-            max-height: 82dvh;
-            aspect-ratio: 1000 / 560;
+            background: rgba(255,255,255,0.1);
+            font-weight: bold;
+            font-size: 1.2rem;
         }
-        #qr-modal {
-            position: absolute;
-            background: rgba(18, 18, 30, 0.94);
-            padding: 24px 32px;
-            border-radius: 16px;
-            border: 2px solid #4e4e8a;
+        #color-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 2px solid white;
+        }
+        .controls {
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex: 1;
+            gap: 20px;
+            padding-top: 15px;
+        }
+        .dpad {
+            display: flex;
+            gap: 15px;
+            height: 100%;
+            max-height: 240px;
+            flex: 1.3;
+        }
+        .btn {
+            flex: 1;
+            height: 100%;
+            max-height: 240px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            background: #252545;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: flex;
             align-items: center;
-            gap: 12px;
-            text-align: center;
+            justify-content: center;
+            transition: transform 0.05s, background 0.05s;
         }
-        #qr-box {
-            background: white;
-            padding: 10px;
-            border-radius: 10px;
+        .btn.active {
+            background: #4e4e8a;
+            transform: scale(0.95);
+            border-color: white;
         }
+        #btn-jump {
+            flex: 1;
+            background: #e94560;
+            font-size: 1.5rem;
+        }
+        #btn-jump.active { background: #ff6b81; }
     </style>
 </head>
 <body>
-    <div id="topbar">
-        <div>
-            <span id="net-status">🟡 Conectando...</span> |
-            <strong id="level-title">Nivel 1</strong> |
-            Jugadores: <span id="player-count">0</span>
+    <div id="setup-screen">
+        <h2 style="margin:0;">Pico Web</h2>
+        <div class="card">
+            <label for="room-input">Código de la sala (en la tablet):</label>
+            <input id="room-input" type="tel" maxlength="4" placeholder="1234">
+            <button class="btn-join" id="btn-connect">Conectar como Control</button>
+            <div id="status-msg"></div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-            <span>Sala: <span id="room-code-text" class="badge">----</span></span>
-            <button id="toggle-qr">QR</button>
-            <button id="btn-reset">Reiniciar</button>
+        <div class="card">
+            <span style="font-size:0.9rem; opacity:0.8;">¿Este dispositivo será la pantalla del juego?</span>
+            <a href="host.html" class="link-btn btn-host">Abrir Pantalla Principal (Tablet)</a>
         </div>
     </div>
 
-    <div id="game-wrapper">
-        <canvas id="game" width="1000" height="560"></canvas>
-        <div id="qr-modal">
-            <h3 style="margin:0;">Escanea para jugar</h3>
-            <div id="qr-box"></div>
-            <div>O entra e ingresa el código: <span id="modal-code" class="badge">----</span></div>
-            <button id="close-qr" style="background:#2ec4b6; color:#12121e;">Ocultar</button>
+    <div id="controller-screen">
+        <div id="header">
+            <span id="player-label">Jugador</span>
+            <div id="color-badge"></div>
+        </div>
+        <div class="controls">
+            <div class="dpad">
+                <div class="btn" id="btn-left">◀</div>
+                <div class="btn" id="btn-right">▶</div>
+            </div>
+            <div class="btn" id="btn-jump">SALTAR</div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.15.2/dist/mqtt.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
         const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
-        const COLORS = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#A78BFA', '#FF9F1C', '#2EC4B6', '#F472B6', '#60A5FA'];
+        const setupScreen = document.getElementById('setup-screen');
+        const controllerScreen = document.getElementById('controller-screen');
+        const statusMsg = document.getElementById('status-msg');
+        const roomInput = document.getElementById('room-input');
+        const btnConnect = document.getElementById('btn-connect');
 
-        const canvas = document.getElementById('game');
-        const ctx = canvas.getContext('2d');
-        const qrModal = document.getElementById('qr-modal');
-        const netStatus = document.getElementById('net-status');
+        const clientId = 'c_' + Math.random().toString(36).slice(2, 10);
+        const inputState = { left: false, right: false, jump: false };
 
-        const GRAVITY = 0.55;
-        const SPEED = 4.5;
-        const JUMP_FORCE = 11.5;
-        const PLAYER_SIZE = 38;
+        let client = null;
+        let currentCode = '';
+        let joinInterval = null;
+        let timeoutTimer = null;
+        let joined = false;
 
-        const players = new Map();
-        let currentLevelIdx = 0;
-        let winTimer = 0;
+        function topicHost() { return `picolan26/${currentCode}/to-host`; }
+        function topicMe() { return `picolan26/${currentCode}/to-ctrl/${clientId}`; }
 
-        // Generar sala y QR
-        const roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-        document.getElementById('room-code-text').textContent = roomCode;
-        document.getElementById('modal-code').textContent = roomCode;
-
-        const joinUrl = new URL('./?room=' + roomCode, window.location.href).href;
-        new QRCode(document.getElementById('qr-box'), {
-            text: joinUrl,
-            width: 170,
-            height: 170
-        });
-
-        // Conectar MQTT
-        const client = mqtt.connect(BROKER_URL, {
-            clientId: 'pico_host_' + roomCode + '_' + Math.random().toString(36).slice(2, 6),
-            clean: true,
-            connectTimeout: 6000
-        });
-
-        client.on('connect', () => {
-            client.subscribe(`picolan26/${roomCode}/to-host`, (err) => {
-                if (!err) netStatus.textContent = '🟢 Sala lista';
-            });
-        });
-
-        client.on('reconnect', () => { netStatus.textContent = '🟡 Reconectando...'; });
-        client.on('error', () => { netStatus.textContent = '🔴 Error de red'; });
-
-        client.on('message', (topic, payload) => {
-            let data;
-            try { data = JSON.parse(payload.toString()); } catch (e) { return; }
-
-            if (data.type === 'join') {
-                const cid = data.clientId;
-                if (!players.has(cid)) {
-                    const usedNums = Array.from(players.values()).map(p => p.number);
-                    let number = 1;
-                    while (usedNums.includes(number)) number++;
-                    const color = COLORS[(number - 1) % COLORS.length];
-                    const lvl = LEVELS[currentLevelIdx];
-
-                    players.set(cid, {
-                        id: cid,
-                        number,
-                        color,
-                        x: lvl.spawn.x + (players.size * 42) % 200,
-                        y: lvl.spawn.y,
-                        w: PLAYER_SIZE,
-                        h: PLAYER_SIZE,
-                        vx: 0, vy: 0, lastDx: 0,
-                        onGround: false, standingOn: null,
-                        input: { left: false, right: false, jump: false }
-                    });
-                    document.getElementById('player-count').textContent = players.size;
-                    if (players.size === 1) qrModal.style.display = 'none';
-                }
-                const p = players.get(cid);
-                client.publish(`picolan26/${roomCode}/to-ctrl/${cid}`, JSON.stringify({
-                    type: 'init',
-                    number: p.number,
-                    color: p.color
-                }));
-            } else if (data.type === 'input') {
-                const p = players.get(data.clientId);
-                if (p) {
-                    p.input = data.input;
-                } else {
-                    client.publish(`picolan26/${roomCode}/to-ctrl/${data.clientId}`, JSON.stringify({ type: 'rejoin' }));
-                }
-            } else if (data.type === 'leave') {
-                if (levelState.key && levelState.key.carrier && levelState.key.carrier.id === data.clientId) {
-                    levelState.key.carrier = null;
-                }
-                players.delete(data.clientId);
-                document.getElementById('player-count').textContent = players.size;
-            }
-        });
-
-        document.getElementById('toggle-qr').onclick = () => {
-            qrModal.style.display = qrModal.style.display === 'none' ? 'flex' : 'none';
-        };
-        document.getElementById('close-qr').onclick = () => qrModal.style.display = 'none';
-        document.getElementById('btn-reset').onclick = () => loadLevel(currentLevelIdx);
-
-        const LEVELS = [
-            {
-                name: "Nivel 1: Trabajo en equipo",
-                spawn: { x: 80, y: 450 },
-                platforms: [
-                    { x: 0, y: 520, w: 1000, h: 40 },
-                    { x: 300, y: 430, w: 160, h: 20 },
-                    { x: 520, y: 340, w: 160, h: 20 },
-                    { x: 260, y: 210, w: 140, h: 20 },
-                    { x: 800, y: 440, w: 160, h: 20 },
-                ],
-                buttons: [],
-                gates: [],
-                keyPos: { x: 315, y: 160 },
-                doorPos: { x: 860, y: 370 }
-            },
-            {
-                name: "Nivel 2: El Botón y la Torre",
-                spawn: { x: 70, y: 450 },
-                platforms: [
-                    { x: 0, y: 520, w: 460, h: 40 },
-                    { x: 580, y: 520, w: 420, h: 40 },
-                    { x: 180, y: 270, w: 130, h: 20 },
-                    { x: 650, y: 330, w: 160, h: 20 },
-                ],
-                buttons: [{ x: 710, y: 318, w: 44, h: 12, gateIdx: 0 }],
-                gates: [{ x: 830, y: 400, w: 24, h: 120, open: false }],
-                keyPos: { x: 230, y: 220 },
-                doorPos: { x: 900, y: 450 }
-            }
-        ];
-
-        let levelState = {};
-
-        function loadLevel(idx) {
-            currentLevelIdx = idx % LEVELS.length;
-            const lvl = LEVELS[currentLevelIdx];
-            document.getElementById('level-title').textContent = lvl.name;
-
-            levelState = {
-                platforms: lvl.platforms,
-                buttons: lvl.buttons.map(b => ({ ...b, pressed: false })),
-                gates: lvl.gates.map(g => ({ ...g, open: false })),
-                key: { x: lvl.keyPos.x, y: lvl.keyPos.y, w: 26, h: 26, carrier: null, used: false },
-                door: { x: lvl.doorPos.x, y: lvl.doorPos.y, w: 48, h: 70, open: false }
-            };
-
-            let offset = 0;
-            players.forEach((p) => {
-                p.x = lvl.spawn.x + offset;
-                p.y = lvl.spawn.y;
-                p.vx = 0; p.vy = 0;
-                p.onGround = false; p.standingOn = null;
-                offset += 45;
-            });
-            winTimer = 0;
+        function cleanupTimers() {
+            if (joinInterval) clearInterval(joinInterval);
+            if (timeoutTimer) clearTimeout(timeoutTimer);
         }
 
-        function rectsOverlap(a, b) {
-            return a.x < b.x + b.w && a.x + a.w > b.x &&
-                   a.y < b.y + b.h && a.y + a.h > b.y;
-        }
-
-        function getSolidObstacles() {
-            return [...levelState.platforms, ...levelState.gates.filter(g => !g.open)];
-        }
-
-        function update() {
-            if (winTimer > 0) {
-                winTimer--;
-                if (winTimer === 0) loadLevel(currentLevelIdx + 1);
+        function connectToRoom(code) {
+            code = code.trim();
+            if (code.length < 4) {
+                statusMsg.textContent = 'Ingresa el código de 4 dígitos.';
                 return;
             }
 
-            const pList = Array.from(players.values());
-            const solids = getSolidObstacles();
+            currentCode = code;
+            joined = false;
+            cleanupTimers();
+            if (client) client.end(true);
 
-            pList.forEach(p => {
-                p.vx = 0;
-                if (p.input.left) p.vx -= SPEED;
-                if (p.input.right) p.vx += SPEED;
+            btnConnect.disabled = true;
+            statusMsg.textContent = 'Conectando al servidor...';
 
-                if (p.input.jump && p.onGround) {
-                    p.vy = -JUMP_FORCE;
-                    p.onGround = false;
-                    p.standingOn = null;
+            client = mqtt.connect(BROKER_URL, {
+                clientId: 'pico_' + clientId,
+                clean: true,
+                connectTimeout: 6000,
+                will: {
+                    topic: topicHost(),
+                    payload: JSON.stringify({ type: 'leave', clientId }),
+                    qos: 0,
+                    retain: false
                 }
-
-                const carryDx = p.standingOn ? p.standingOn.lastDx : 0;
-                const oldX = p.x;
-                p.x += p.vx + carryDx;
-
-                if (p.x < 0) p.x = 0;
-                if (p.x + p.w > canvas.width) p.x = canvas.width - p.w;
-
-                for (const plat of solids) {
-                    if (rectsOverlap(p, plat)) {
-                        if (p.vx + carryDx > 0) p.x = plat.x - p.w;
-                        else if (p.vx + carryDx < 0) p.x = plat.x + plat.w;
-                    }
-                }
-                p.lastDx = p.x - oldX;
             });
 
-            for (let i = 0; i < pList.length; i++) {
-                for (let j = i + 1; j < pList.length; j++) {
-                    const a = pList[i], b = pList[j];
-                    if (rectsOverlap(a, b)) {
-                        const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-                        if (a.x < b.x) { a.x -= overlapX / 2; b.x += overlapX / 2; }
-                        else { a.x += overlapX / 2; b.x -= overlapX / 2; }
-                    }
-                }
-            }
-
-            const sortedBottomUp = [...pList].sort((a, b) => b.y - a.y);
-
-            sortedBottomUp.forEach(p => {
-                p.vy += GRAVITY;
-                if (p.vy > 14) p.vy = 14;
-                p.y += p.vy;
-                p.onGround = false;
-                p.standingOn = null;
-
-                for (const plat of solids) {
-                    if (rectsOverlap(p, plat)) {
-                        if (p.vy > 0) {
-                            p.y = plat.y - p.h;
-                            p.vy = 0;
-                            p.onGround = true;
-                        } else if (p.vy < 0) {
-                            p.y = plat.y + plat.h;
-                            p.vy = 0;
+            client.on('connect', () => {
+                statusMsg.textContent = `Buscando sala ${currentCode}...`;
+                client.subscribe(topicMe(), () => {
+                    const sendJoin = () => {
+                        if (!joined && client.connected) {
+                            client.publish(topicHost(), JSON.stringify({ type: 'join', clientId }));
                         }
-                    }
-                }
+                    };
+                    sendJoin();
+                    joinInterval = setInterval(sendJoin, 1500);
 
-                for (const other of sortedBottomUp) {
-                    if (p === other) continue;
-                    if (rectsOverlap(p, other)) {
-                        if (p.vy >= 0 && p.y + p.h - p.vy <= other.y + 10) {
-                            p.y = other.y - p.h;
-                            p.vy = 0;
-                            p.onGround = true;
-                            p.standingOn = other;
-                        } else if (p.vy < 0 && p.y - p.vy >= other.y + other.h - 10) {
-                            p.y = other.y + other.h;
-                            p.vy = 0;
+                    timeoutTimer = setTimeout(() => {
+                        if (!joined) {
+                            cleanupTimers();
+                            client.end(true);
+                            statusMsg.textContent = 'No se encontró la sala. Revisa el código en la tablet.';
+                            btnConnect.disabled = false;
                         }
-                    }
-                }
-
-                if (p.y > canvas.height + 80) {
-                    const lvl = LEVELS[currentLevelIdx];
-                    p.x = lvl.spawn.x;
-                    p.y = lvl.spawn.y;
-                    p.vy = 0;
-                    if (levelState.key.carrier === p) {
-                        levelState.key.carrier = null;
-                        levelState.key.x = lvl.keyPos.x;
-                        levelState.key.y = lvl.keyPos.y;
-                    }
-                }
+                    }, 7500);
+                });
             });
 
-            levelState.gates.forEach(g => g.open = false);
-            levelState.buttons.forEach(btn => {
-                btn.pressed = pList.some(p => rectsOverlap(p, btn));
-                if (btn.pressed && levelState.gates[btn.gateIdx]) {
-                    levelState.gates[btn.gateIdx].open = true;
-                }
+            client.on('message', (topic, payload) => {
+                try {
+                    const data = JSON.parse(payload.toString());
+                    if (data.type === 'init') {
+                        joined = true;
+                        cleanupTimers();
+                        setupScreen.style.display = 'none';
+                        controllerScreen.style.display = 'flex';
+                        document.getElementById('player-label').textContent = `Jugador ${data.number}`;
+                        document.getElementById('color-badge').style.background = data.color;
+                        document.body.style.borderTop = `8px solid ${data.color}`;
+                    } else if (data.type === 'rejoin') {
+                        client.publish(topicHost(), JSON.stringify({ type: 'join', clientId }));
+                    }
+                } catch (e) {}
             });
 
-            const key = levelState.key;
-            const door = levelState.door;
+            client.on('error', () => {
+                cleanupTimers();
+                statusMsg.textContent = 'Error de conexión. Revisa tu internet.';
+                btnConnect.disabled = false;
+            });
+        }
 
-            if (!key.used) {
-                if (!key.carrier) {
-                    for (const p of pList) {
-                        if (rectsOverlap(p, key)) { key.carrier = p; break; }
-                    }
-                } else {
-                    key.x += (key.carrier.x + 6 - key.x) * 0.2;
-                    key.y += (key.carrier.y - 32 - key.y) * 0.2;
-                    if (rectsOverlap(key.carrier, door)) {
-                        key.used = true;
-                        door.open = true;
-                    }
-                }
+        btnConnect.addEventListener('click', () => connectToRoom(roomInput.value));
+
+        window.addEventListener('pagehide', () => {
+            if (client && client.connected && joined) {
+                client.publish(topicHost(), JSON.stringify({ type: 'leave', clientId }));
             }
+        });
 
-            if (door.open && pList.length > 0 && pList.every(p => rectsOverlap(p, door))) {
-                winTimer = 90;
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('room')) {
+            const code = params.get('room');
+            roomInput.value = code;
+            connectToRoom(code);
+        }
+
+        function sendInput() {
+            if (client && client.connected && joined) {
+                client.publish(topicHost(), JSON.stringify({
+                    type: 'input',
+                    clientId,
+                    input: inputState
+                }), { qos: 0 });
             }
         }
 
-        function drawPlayer(p) {
-            ctx.fillStyle = p.color;
-            ctx.fillRect(p.x, p.y, p.w, p.h);
+        function bindButton(elementId, key) {
+            const el = document.getElementById(elementId);
 
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 10, p.y - 8); ctx.lineTo(p.x + 14, p.y);
-            ctx.moveTo(p.x + p.w, p.y); ctx.lineTo(p.x + p.w - 10, p.y - 8); ctx.lineTo(p.x + p.w - 14, p.y);
-            ctx.fill();
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                el.setPointerCapture(e.pointerId);
+                inputState[key] = true;
+                el.classList.add('active');
+                sendInput();
+            });
 
-            ctx.fillStyle = '#12121e';
-            const look = p.input.right ? 4 : (p.input.left ? -4 : 0);
-            ctx.fillRect(p.x + 9 + look, p.y + 12, 5, 7);
-            ctx.fillRect(p.x + 24 + look, p.y + 12, 5, 7);
-
-            ctx.fillStyle = '#333';
-            ctx.font = 'bold 12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(`J${p.number}`, p.x + p.w / 2, p.y - 12);
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#FF9F1C';
-            levelState.platforms.forEach(plat => ctx.fillRect(plat.x, plat.y, plat.w, plat.h));
-
-            levelState.gates.forEach(g => {
-                if (!g.open) {
-                    ctx.fillStyle = '#e94560';
-                    ctx.fillRect(g.x, g.y, g.w, g.h);
+            const release = (e) => {
+                e.preventDefault();
+                if (inputState[key]) {
+                    inputState[key] = false;
+                    el.classList.remove('active');
+                    sendInput();
                 }
-            });
+            };
 
-            levelState.buttons.forEach(b => {
-                ctx.fillStyle = b.pressed ? '#2ec4b6' : '#e94560';
-                const h = b.pressed ? 5 : b.h;
-                const y = b.pressed ? b.y + (b.h - 5) : b.y;
-                ctx.fillRect(b.x, y, b.w, h);
-            });
-
-            const door = levelState.door;
-            ctx.fillStyle = door.open ? '#2EC4B6' : '#8D99AE';
-            ctx.fillRect(door.x, door.y, door.w, door.h);
-            ctx.fillStyle = '#12121e';
-            if (door.open) {
-                ctx.fillRect(door.x + 6, door.y + 6, door.w - 12, door.h - 6);
-            } else {
-                ctx.beginPath();
-                ctx.arc(door.x + door.w - 12, door.y + door.h / 2, 4, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            const key = levelState.key;
-            if (!key.used) {
-                ctx.fillStyle = '#FFD166';
-                ctx.strokeStyle = '#D97706';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(key.x + 10, key.y + 10, 8, 0, Math.PI * 2);
-                ctx.fill(); ctx.stroke();
-                ctx.fillRect(key.x + 16, key.y + 8, 12, 5);
-                ctx.fillRect(key.x + 24, key.y + 13, 4, 5);
-            }
-
-            players.forEach(drawPlayer);
-
-            if (winTimer > 0) {
-                ctx.fillStyle = 'rgba(0,0,0,0.75)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#FFE66D';
-                ctx.font = 'bold 48px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('¡NIVEL COMPLETADO!', canvas.width / 2, canvas.height / 2);
-            }
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointercancel', release);
         }
 
-        function loop() {
-            update();
-            draw();
-            requestAnimationFrame(loop);
-        }
-
-        loadLevel(0);
-        loop();
+        bindButton('btn-left', 'left');
+        bindButton('btn-right', 'right');
+        bindButton('btn-jump', 'jump');
     </script>
 </body>
 </html>
