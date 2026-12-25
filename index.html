@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pico Web - Control</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body {
+            margin: 0;
+            padding: 15px;
+            height: 100dvh;
+            width: 100vw;
+            background: #1a1a2e;
+            color: white;
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+        #setup-screen {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            text-align: center;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .card {
+            width: 100%;
+            background: #252545;
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        input {
+            padding: 12px;
+            font-size: 1.6rem;
+            text-align: center;
+            letter-spacing: 6px;
+            border-radius: 10px;
+            border: 2px solid #4e4e8a;
+            background: #12121e;
+            color: white;
+            font-weight: bold;
+            width: 100%;
+        }
+        button, .link-btn {
+            padding: 14px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            display: block;
+            text-align: center;
+        }
+        .btn-join { background: #e94560; }
+        .btn-host { background: #2ec4b6; color: #12121e; }
+        #status-msg { color: #ffe66d; font-size: 0.95rem; min-height: 20px; }
+
+        /* Pantalla del Control */
+        #controller-screen {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        #color-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 2px solid white;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex: 1;
+            gap: 20px;
+            padding-top: 15px;
+        }
+        .dpad {
+            display: flex;
+            gap: 15px;
+            height: 100%;
+            max-height: 240px;
+            flex: 1.3;
+        }
+        .btn {
+            flex: 1;
+            height: 100%;
+            max-height: 240px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            background: #252545;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.05s, background 0.05s;
+        }
+        .btn.active {
+            background: #4e4e8a;
+            transform: scale(0.95);
+            border-color: white;
+        }
+        #btn-jump {
+            flex: 1;
+            background: #e94560;
+            font-size: 1.5rem;
+        }
+        #btn-jump.active { background: #ff6b81; }
+    </style>
+</head>
+<body>
+    <div id="setup-screen">
+        <h2 style="margin:0;">Pico Web</h2>
+        <div class="card">
+            <label for="room-input">Código de la sala (en la tablet):</label>
+            <input id="room-input" type="tel" maxlength="4" placeholder="1234">
+            <button class="btn-join" id="btn-connect">Conectar como Control</button>
+            <div id="status-msg"></div>
+        </div>
+        <div class="card">
+            <span style="font-size:0.9rem; opacity:0.8;">¿Este dispositivo será la pantalla del juego?</span>
+            <a href="host.html" class="link-btn btn-host">Abrir Pantalla Principal (Tablet)</a>
+        </div>
+    </div>
+
+    <div id="controller-screen">
+        <div id="header">
+            <span id="player-label">Jugador</span>
+            <div id="color-badge"></div>
+        </div>
+        <div class="controls">
+            <div class="dpad">
+                <div class="btn" id="btn-left">◀</div>
+                <div class="btn" id="btn-right">▶</div>
+            </div>
+            <div class="btn" id="btn-jump">SALTAR</div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script>
+        const ROOM_PREFIX = 'picolan26-';
+        const setupScreen = document.getElementById('setup-screen');
+        const controllerScreen = document.getElementById('controller-screen');
+        const statusMsg = document.getElementById('status-msg');
+        const roomInput = document.getElementById('room-input');
+
+        let peer = null;
+        let conn = null;
+        const inputState = { left: false, right: false, jump: false };
+
+        function connectToRoom(code) {
+            code = code.trim();
+            if (code.length < 4) {
+                statusMsg.textContent = 'Ingresa el código de 4 dígitos.';
+                return;
+            }
+            statusMsg.textContent = 'Conectando con la tablet...';
+            document.getElementById('btn-connect').disabled = true;
+
+            if (peer) peer.destroy();
+            peer = new Peer();
+
+            peer.on('open', () => {
+                conn = peer.connect(ROOM_PREFIX + code, { reliable: true });
+
+                conn.on('open', () => {
+                    statusMsg.textContent = '¡Conectado! Esperando datos...';
+                });
+
+                conn.on('data', (data) => {
+                    if (data.type === 'init') {
+                        setupScreen.style.display = 'none';
+                        controllerScreen.style.display = 'flex';
+                        document.getElementById('player-label').textContent = `Jugador ${data.number}`;
+                        document.getElementById('color-badge').style.background = data.color;
+                        document.body.style.borderTop = `8px solid ${data.color}`;
+                    }
+                });
+
+                conn.on('close', () => {
+                    alert('Se perdió la conexión con la pantalla.');
+                    location.reload();
+                });
+
+                conn.on('error', () => {
+                    statusMsg.textContent = 'No se pudo conectar. Revisa el código.';
+                    document.getElementById('btn-connect').disabled = false;
+                });
+            });
+
+            peer.on('error', () => {
+                statusMsg.textContent = 'Sala no encontrada o error de red.';
+                document.getElementById('btn-connect').disabled = false;
+            });
+        }
+
+        document.getElementById('btn-connect').addEventListener('click', () => {
+            connectToRoom(roomInput.value);
+        });
+
+        // Auto-conectar si viene desde el código QR (?room=1234)
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('room')) {
+            const code = params.get('room');
+            roomInput.value = code;
+            connectToRoom(code);
+        }
+
+        function sendInput() {
+            if (conn && conn.open) {
+                conn.send({ type: 'input', input: inputState });
+            }
+        }
+
+        function bindButton(elementId, key) {
+            const el = document.getElementById(elementId);
+
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                el.setPointerCapture(e.pointerId);
+                inputState[key] = true;
+                el.classList.add('active');
+                sendInput();
+            });
+
+            const release = (e) => {
+                e.preventDefault();
+                if (inputState[key]) {
+                    inputState[key] = false;
+                    el.classList.remove('active');
+                    sendInput();
+                }
+            };
+
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointercancel', release);
+        }
+
+        bindButton('btn-left', 'left');
+        bindButton('btn-right', 'right');
+        bindButton('btn-jump', 'jump');
+    </script>
+</body>
+</html>
