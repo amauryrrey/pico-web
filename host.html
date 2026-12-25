@@ -23,6 +23,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-bottom: 8px;
             background: #1f1f35;
             padding: 8px 16px;
@@ -58,12 +60,12 @@
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             max-width: 96vw;
-            max-height: 84dvh;
+            max-height: 82dvh;
             aspect-ratio: 1000 / 560;
         }
         #qr-modal {
             position: absolute;
-            background: rgba(18, 18, 30, 0.92);
+            background: rgba(18, 18, 30, 0.94);
             padding: 24px 32px;
             border-radius: 16px;
             border: 2px solid #4e4e8a;
@@ -83,13 +85,14 @@
 <body>
     <div id="topbar">
         <div>
+            <span id="net-status">🟡 Conectando...</span> |
             <strong id="level-title">Nivel 1</strong> |
             Jugadores: <span id="player-count">0</span>
         </div>
-        <div style="display:flex; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
             <span>Sala: <span id="room-code-text" class="badge">----</span></span>
-            <button id="toggle-qr">Ver / Ocultar QR</button>
-            <button id="btn-reset">Reiniciar Nivel</button>
+            <button id="toggle-qr">QR</button>
+            <button id="btn-reset">Reiniciar</button>
         </div>
     </div>
 
@@ -99,19 +102,20 @@
             <h3 style="margin:0;">Escanea para jugar</h3>
             <div id="qr-box"></div>
             <div>O entra e ingresa el código: <span id="modal-code" class="badge">----</span></div>
-            <button id="close-qr" style="background:#2ec4b6; color:#12121e;">Empezar / Ocultar</button>
+            <button id="close-qr" style="background:#2ec4b6; color:#12121e;">Ocultar</button>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.15.2/dist/mqtt.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
-        const ROOM_PREFIX = 'picolan26-';
+        const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
         const COLORS = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#A78BFA', '#FF9F1C', '#2EC4B6', '#F472B6', '#60A5FA'];
 
         const canvas = document.getElementById('game');
         const ctx = canvas.getContext('2d');
         const qrModal = document.getElementById('qr-modal');
+        const netStatus = document.getElementById('net-status');
 
         const GRAVITY = 0.55;
         const SPEED = 4.5;
@@ -122,69 +126,82 @@
         let currentLevelIdx = 0;
         let winTimer = 0;
 
-        // Configurar sala PeerJS
+        // Generar sala y QR
         const roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-        const peer = new Peer(ROOM_PREFIX + roomCode);
+        document.getElementById('room-code-text').textContent = roomCode;
+        document.getElementById('modal-code').textContent = roomCode;
 
-        peer.on('open', () => {
-            document.getElementById('room-code-text').textContent = roomCode;
-            document.getElementById('modal-code').textContent = roomCode;
+        const joinUrl = new URL('./?room=' + roomCode, window.location.href).href;
+        new QRCode(document.getElementById('qr-box'), {
+            text: joinUrl,
+            width: 170,
+            height: 170
+        });
 
-            const joinUrl = new URL('./?room=' + roomCode, window.location.href).href;
-            new QRCode(document.getElementById('qr-box'), {
-                text: joinUrl,
-                width: 170,
-                height: 170
+        // Conectar MQTT
+        const client = mqtt.connect(BROKER_URL, {
+            clientId: 'pico_host_' + roomCode + '_' + Math.random().toString(36).slice(2, 6),
+            clean: true,
+            connectTimeout: 6000
+        });
+
+        client.on('connect', () => {
+            client.subscribe(`picolan26/${roomCode}/to-host`, (err) => {
+                if (!err) netStatus.textContent = '🟢 Sala lista';
             });
         });
 
-        peer.on('connection', (conn) => {
-            conn.on('open', () => {
-                const usedNums = Array.from(players.values()).map(p => p.number);
-                let number = 1;
-                while (usedNums.includes(number)) number++;
-                const color = COLORS[(number - 1) % COLORS.length];
+        client.on('reconnect', () => { netStatus.textContent = '🟡 Reconectando...'; });
+        client.on('error', () => { netStatus.textContent = '🔴 Error de red'; });
 
-                const lvl = LEVELS[currentLevelIdx];
-                const player = {
-                    id: conn.peer,
-                    conn,
-                    number,
-                    color,
-                    x: lvl.spawn.x + (players.size * 42) % 200,
-                    y: lvl.spawn.y,
-                    w: PLAYER_SIZE,
-                    h: PLAYER_SIZE,
-                    vx: 0, vy: 0, lastDx: 0,
-                    onGround: false, standingOn: null,
-                    input: { left: false, right: false, jump: false }
-                };
+        client.on('message', (topic, payload) => {
+            let data;
+            try { data = JSON.parse(payload.toString()); } catch (e) { return; }
 
-                players.set(conn.peer, player);
-                document.getElementById('player-count').textContent = players.size;
-                conn.send({ type: 'init', number, color });
+            if (data.type === 'join') {
+                const cid = data.clientId;
+                if (!players.has(cid)) {
+                    const usedNums = Array.from(players.values()).map(p => p.number);
+                    let number = 1;
+                    while (usedNums.includes(number)) number++;
+                    const color = COLORS[(number - 1) % COLORS.length];
+                    const lvl = LEVELS[currentLevelIdx];
 
-                // Ocultar QR automáticamente cuando entra el primer jugador si quieren ver la pantalla
-                if (players.size === 1) qrModal.style.display = 'none';
-            });
-
-            conn.on('data', (data) => {
-                if (data.type === 'input') {
-                    const p = players.get(conn.peer);
-                    if (p) p.input = data.input;
+                    players.set(cid, {
+                        id: cid,
+                        number,
+                        color,
+                        x: lvl.spawn.x + (players.size * 42) % 200,
+                        y: lvl.spawn.y,
+                        w: PLAYER_SIZE,
+                        h: PLAYER_SIZE,
+                        vx: 0, vy: 0, lastDx: 0,
+                        onGround: false, standingOn: null,
+                        input: { left: false, right: false, jump: false }
+                    });
+                    document.getElementById('player-count').textContent = players.size;
+                    if (players.size === 1) qrModal.style.display = 'none';
                 }
-            });
-
-            const removePlayer = () => {
-                if (levelState.key && levelState.key.carrier && levelState.key.carrier.id === conn.peer) {
+                const p = players.get(cid);
+                client.publish(`picolan26/${roomCode}/to-ctrl/${cid}`, JSON.stringify({
+                    type: 'init',
+                    number: p.number,
+                    color: p.color
+                }));
+            } else if (data.type === 'input') {
+                const p = players.get(data.clientId);
+                if (p) {
+                    p.input = data.input;
+                } else {
+                    client.publish(`picolan26/${roomCode}/to-ctrl/${data.clientId}`, JSON.stringify({ type: 'rejoin' }));
+                }
+            } else if (data.type === 'leave') {
+                if (levelState.key && levelState.key.carrier && levelState.key.carrier.id === data.clientId) {
                     levelState.key.carrier = null;
                 }
-                players.delete(conn.peer);
+                players.delete(data.clientId);
                 document.getElementById('player-count').textContent = players.size;
-            };
-
-            conn.on('close', removePlayer);
-            conn.on('error', removePlayer);
+            }
         });
 
         document.getElementById('toggle-qr').onclick = () => {
@@ -215,11 +232,11 @@
                 platforms: [
                     { x: 0, y: 520, w: 460, h: 40 },
                     { x: 580, y: 520, w: 420, h: 40 },
-                    { x: 180, y: 270, w: 130, h: 20 }, // Requiere torre de 2 jugadores
-                    { x: 650, y: 330, w: 160, h: 20 }, // Plataforma del botón
+                    { x: 180, y: 270, w: 130, h: 20 },
+                    { x: 650, y: 330, w: 160, h: 20 },
                 ],
                 buttons: [{ x: 710, y: 318, w: 44, h: 12, gateIdx: 0 }],
-                gates: [{ x: 830, y: 400, w: 24, h: 120, open: false }], // Bloquea la puerta
+                gates: [{ x: 830, y: 400, w: 24, h: 120, open: false }],
                 keyPos: { x: 230, y: 220 },
                 doorPos: { x: 900, y: 450 }
             }
@@ -270,7 +287,6 @@
             const pList = Array.from(players.values());
             const solids = getSolidObstacles();
 
-            // 1. Movimiento horizontal
             pList.forEach(p => {
                 p.vx = 0;
                 if (p.input.left) p.vx -= SPEED;
@@ -298,7 +314,6 @@
                 p.lastDx = p.x - oldX;
             });
 
-            // 2. Empuje horizontal entre jugadores
             for (let i = 0; i < pList.length; i++) {
                 for (let j = i + 1; j < pList.length; j++) {
                     const a = pList[i], b = pList[j];
@@ -310,7 +325,6 @@
                 }
             }
 
-            // 3. Movimiento vertical y apilamiento de jugadores
             const sortedBottomUp = [...pList].sort((a, b) => b.y - a.y);
 
             sortedBottomUp.forEach(p => {
@@ -361,7 +375,6 @@
                 }
             });
 
-            // 4. Botones y compuertas
             levelState.gates.forEach(g => g.open = false);
             levelState.buttons.forEach(btn => {
                 btn.pressed = pList.some(p => rectsOverlap(p, btn));
@@ -370,7 +383,6 @@
                 }
             });
 
-            // 5. Llave y Puerta
             const key = levelState.key;
             const door = levelState.door;
 
@@ -417,11 +429,9 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Plataformas
             ctx.fillStyle = '#FF9F1C';
             levelState.platforms.forEach(plat => ctx.fillRect(plat.x, plat.y, plat.w, plat.h));
 
-            // Compuertas cerradas
             levelState.gates.forEach(g => {
                 if (!g.open) {
                     ctx.fillStyle = '#e94560';
@@ -429,7 +439,6 @@
                 }
             });
 
-            // Botones
             levelState.buttons.forEach(b => {
                 ctx.fillStyle = b.pressed ? '#2ec4b6' : '#e94560';
                 const h = b.pressed ? 5 : b.h;
@@ -437,7 +446,6 @@
                 ctx.fillRect(b.x, y, b.w, h);
             });
 
-            // Puerta
             const door = levelState.door;
             ctx.fillStyle = door.open ? '#2EC4B6' : '#8D99AE';
             ctx.fillRect(door.x, door.y, door.w, door.h);
@@ -450,7 +458,6 @@
                 ctx.fill();
             }
 
-            // Llave
             const key = levelState.key;
             if (!key.used) {
                 ctx.fillStyle = '#FFD166';
